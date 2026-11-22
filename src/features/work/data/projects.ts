@@ -62,14 +62,14 @@ export const projects: Project[] = [
   },
   {
     number: "04",
-    category: "DESKTOP APPLICATION",
+    category: "OPEN-SOURCE DESKTOP BROWSER",
     kind: "browser",
-    name: "PySurf",
-    summary: "A lightweight custom web browser",
+    name: "Nebula",
+    summary: "A customizable Python desktop browser",
     description:
-      "Built a Python desktop browser with real-time ad blocking, private browsing, dynamic zoom controls, and a lightweight interface.",
-    tags: ["Python", "PyQt5", "PyQtWebEngine"],
-    links: {},
+      "Rebranded and expanded a Qt desktop browser with tab and session management, private browsing, tracker blocking, theme and motion controls, and an animated search start page.",
+    tags: ["Python", "PySide6", "Qt WebEngine", "Chromium"],
+    links: { source: "https://github.com/This-is-NB/Nebula" },
   },
   {
     number: "05",

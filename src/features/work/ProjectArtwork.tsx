@@ -40,8 +40,12 @@ export default function ProjectArtwork({ kind }: { kind: ProjectKind }) {
 
   const art = {
     browser: {
-      label: "PYSURF / PRIVATE SESSION",
-      lines: ["AD BLOCKING ENABLED", "ZOOM · PRIVATE MODE", "PYQTWEBENGINE"],
+      label: "NEBULA / PRIVATE SESSION",
+      lines: [
+        "TABS · SESSION RESTORE",
+        "TRACKER BLOCKING · PRIVATE MODE",
+        "PYSIDE6 · QT WEBENGINE",
+      ],
     },
     recommendation: {
       label: "PRODUCT MATCH / 10K+",
