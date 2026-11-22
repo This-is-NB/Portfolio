@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import ScorpionCursor from "../../components/ScorpionCursor";
 import SiteHeader from "../../features/navigation/SiteHeader";
 import HeroSection from "../../features/hero/HeroSection";
 import PrinciplesSection from "../../features/principles/PrinciplesSection";
@@ -54,6 +55,7 @@ export default function HomePage() {
 
   return (
     <div className={Styles.page} ref={pageRef}>
+      <ScorpionCursor />
       <SiteHeader />
       <main id="top">
         <HeroSection />
