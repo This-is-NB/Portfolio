@@ -1,5 +1,19 @@
 .page {
+  position: relative;
   min-height: 100vh;
   overflow: clip;
   isolation: isolate;
+}
+
+.background {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
 }

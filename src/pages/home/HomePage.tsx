@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
+import LetterGlitch from "../../components/LetterGlitch";
 import ScorpionCursor from "../../components/ScorpionCursor";
 import SiteHeader from "../../features/navigation/SiteHeader";
 import HeroSection from "../../features/hero/HeroSection";
@@ -55,18 +56,42 @@ export default function HomePage() {
 
   return (
     <div className={Styles.page} ref={pageRef}>
-      <ScorpionCursor />
-      <SiteHeader />
-      <main id="top">
-        <HeroSection />
-        <PrinciplesSection />
-        <WorkSection />
-        <ExperienceSection />
-        <AboutSection />
-        <RecognitionSection />
-        <ContactSection />
-      </main>
-      <SiteFooter />
+      <div className={Styles.background} aria-hidden="true">
+        <LetterGlitch
+          glitchColors={["#eab3be", "#ff806b", "#f3f0e9"]}
+          glitchAmount={0.5}
+          speed={1}
+          flow={0.5}
+          clickEffect="burst"
+          baseColor="#ffffff"
+          fontSize={8}
+          spacing={0.6}
+          density={0.5}
+          baseOpacity={0.1}
+          smooth
+          edgeFade={0}
+          centerFade={0}
+          interactive
+          cursorRadius={80}
+          intro
+          lightMode={false}
+          style={{ width: "100%", height: "100%" }}
+        />
+      </div>
+      <div className={Styles.content}>
+        <ScorpionCursor />
+        <SiteHeader />
+        <main id="top">
+          <HeroSection />
+          <PrinciplesSection />
+          <WorkSection />
+          <ExperienceSection />
+          <AboutSection />
+          <RecognitionSection />
+          <ContactSection />
+        </main>
+        <SiteFooter />
+      </div>
     </div>
   );
 }
