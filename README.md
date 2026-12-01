@@ -25,6 +25,82 @@ npm run build
 
 The hero portrait model lives under `public/models/` and plays its embedded salute animation on arrival and when the portrait is approached.
 
+## Career assistant
+
+The floating career assistant uses a FastAPI API deployed separately from GitHub Pages. It retrieves from the reviewed public knowledge source at `backend/data/portfolio_knowledge.md`, uses Supabase PostgreSQL with `pgvector`, and calls OpenRouter from the backend. The raw career master document is not used by the ingestion pipeline.
+
+### Configuration checklist
+
+The message **“The assistant API URL is not configured”** means the frontend was built without `VITE_CHAT_API_URL`. It is a public API base URL, not a secret. The OpenRouter key and database URL are private and belong only on the backend.
+
+| Variable | Required? | Configure it here | Example / default |
+| --- | --- | --- | --- |
+| `VITE_CHAT_API_URL` | Yes for the live chat | Local `.env.local`; GitHub repository **Actions variable** for the Pages build | Local: `http://localhost:8000`; deployed: `https://<your-vercel-api>.vercel.app` |
+| `OPENROUTER_API_KEY` | Yes | Backend `.env` locally; Vercel project environment variable | Your OpenRouter key; never prefix it with `VITE_` |
+| `DATABASE_URL` | Yes | Backend `.env` locally; Vercel project environment variable | Supabase Postgres connection URI with SSL enabled |
+| `RATE_LIMIT_HASH_SECRET` | Yes | Backend `.env` locally; Vercel project environment variable | A unique random secret for this API |
+| `ALLOWED_ORIGINS` | Yes | Backend `.env` locally; Vercel project environment variable | Production: `https://this-is-nb.github.io`; local development: `http://localhost:5173` |
+| `OPENROUTER_CHAT_MODEL` | No | Backend only | Defaults to `google/gemma-4-31b-it:free`; OpenRouter free-tier availability and rate limits apply |
+| `OPENROUTER_CHAT_FALLBACK_MODELS` | No | Backend only | Ordered free fallback IDs: `google/gemma-4-26b-a4b-it:free,particle-ai/particle-1:free`; used only when the primary model returns a provider error |
+| `OPENROUTER_EMBEDDING_MODEL` | No | Backend only | Defaults to `openai/text-embedding-3-small`; must produce 1536 dimensions |
+| `SITE_URL` | No | Backend only | Defaults to `https://this-is-nb.github.io/Portfolio/` |
+| `SIMILARITY_THRESHOLD` | No | Backend only | Defaults to `0.28` |
+| `RETRIEVAL_LIMIT` | No | Backend only | Defaults to `8` relevant knowledge chunks per question |
+| `CHAT_RATE_LIMIT_REQUESTS` | No | Backend only | Defaults to `8` |
+| `CHAT_RATE_LIMIT_WINDOW_SECONDS` | No | Backend only | Defaults to `600` |
+
+The example templates are [`/.env.example`](./.env.example) for the frontend and [`backend/.env.example`](./backend/.env.example) for the API. Replace placeholders in local files; never commit real credentials. `VITE_CHAT_API_URL` is embedded during the frontend build, so changing the GitHub variable requires a new Pages build/deployment.
+
+### Run locally
+
+1. Create a Supabase project, enable the `vector` extension, and run [`backend/supabase/migrations/001_portfolio_chunks.sql`](./backend/supabase/migrations/001_portfolio_chunks.sql) in its SQL editor.
+2. Set up the Python API:
+
+   ```powershell
+   cd backend
+   py -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+   Copy-Item .env.example .env
+   ```
+
+3. Edit `backend/.env` and set a new server-side OpenRouter key, the Supabase Postgres connection string, and a unique random `RATE_LIMIT_HASH_SECRET`. Never put these credentials in frontend environment variables or commit them.
+4. Ingest the reviewed knowledge:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m scripts.ingest_knowledge
+   ```
+
+5. Start the API:
+
+   ```powershell
+   .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+   ```
+
+6. In a second terminal at the repository root, configure and run the portfolio:
+
+   ```powershell
+   Copy-Item .env.example .env.local -Force
+   npm run dev
+   ```
+
+The API listens at `http://localhost:8000`; its health check is `/health`. Run backend tests from `backend/` with `.\.venv\Scripts\python.exe -m pytest`. GitHub Actions runs the same backend test suite when backend files change.
+
+### Deploy
+
+1. Create a Supabase project. In **Project Settings → Database**, copy its Postgres connection string and ensure SSL is enabled.
+2. In the Supabase SQL Editor, run `backend/supabase/migrations/001_portfolio_chunks.sql` to enable pgvector and create the chunk and rate-limit tables.
+3. Configure the local backend variables in `backend/.env` using `backend/.env.example`, then ingest the approved knowledge using the command in **Run locally**. This inserts the chunks and their embeddings into Supabase.
+4. Import the GitHub repository as a Vercel project with **Root Directory** set to `backend`. Deploy it, then set the backend variables in Vercel **Project → Settings → Environment Variables**: `OPENROUTER_API_KEY`, `DATABASE_URL`, `RATE_LIMIT_HASH_SECRET`, and `ALLOWED_ORIGINS`. Use `https://this-is-nb.github.io` for the production origin; add `http://localhost:5173` only if local browser testing should also use the deployed API.
+5. After deployment, open `https://<your-vercel-api>.vercel.app/health`. It should return `{"status":"ok"}`. Use the origin only (no `/chat` suffix) for the frontend URL.
+6. In GitHub, open **Settings → Secrets and variables → Actions → Variables → New repository variable**. Add `VITE_CHAT_API_URL` with the Vercel API origin, e.g. `https://<your-vercel-api>.vercel.app`. This value is not a secret.
+7. Push to `main` or manually run **Deploy to GitHub Pages**. The Vite build embeds the configured API URL; wait for Pages deployment to finish, then reload the portfolio.
+
+The API key is not a Vite variable and must never be exposed in the browser bundle. Do not copy the `EXPO_PUBLIC_OPENROUTER_API_KEY` configuration from the GymWaleBhaiya app; create/configure a backend-only secret instead. The API rate-limits each client to eight questions per ten minutes and stores only an HMAC hash of the client address for abuse prevention; expired hashes are pruned on incoming chat requests. CORS is not authentication; provider quotas and usage limits should also be configured. OpenRouter usage and free-model availability are subject to provider limits. The assistant uses Gemma 4 31B first, with only the explicitly configured fallback models; it never uses the dynamic `openrouter/free` router. OpenRouter fallbacks handle provider errors such as rate limits or downtime, but do not switch models if a provider returns a successful yet truncated answer.
+
+The raw career DOCX should remain in the ignored `local-private/` folder. Only the reviewed public facts in `backend/data/portfolio_knowledge.md` are ingested.
+
+The assistant supports ordinary conversation and general questions as well as portfolio questions. For claims about Naman, it uses retrieved public evidence and citations; when the reviewed knowledge does not support a personal fact, it should say so rather than guess. Follow-up turns retain recent user and assistant messages to resolve context. Calculations such as career duration are derived from dated facts in the knowledge source.
+
 ## Portfolio content
 
 - Update project descriptions, technology tags, status, and demo/source/case-study URLs in `src/features/work/data/projects.ts`. Cards without a URL show a labeled placeholder.

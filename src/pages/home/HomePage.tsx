@@ -12,6 +12,7 @@ import ExperienceSection from "../../features/experience/ExperienceSection";
 import AboutSection from "../../features/about/AboutSection";
 import RecognitionSection from "../../features/recognition/RecognitionSection";
 import ContactSection from "../../features/contact/ContactSection";
+import CareerAssistant from "../../features/career-assistant/CareerAssistant";
 import SiteFooter from "../../features/footer/SiteFooter";
 import Styles from "./HomePage.module.scss";
 
@@ -92,6 +93,7 @@ export default function HomePage() {
         </main>
         <SiteFooter />
       </div>
+      <CareerAssistant />
     </div>
   );
 }

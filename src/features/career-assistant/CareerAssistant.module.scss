@@ -1,0 +1,343 @@
+.widget {
+  position: fixed;
+  z-index: 100;
+  right: max(24px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  font-family: var(--font-body, "DM Sans", sans-serif);
+}
+
+.launcher {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 19px;
+  border: 1px solid #d3ef70;
+  border-radius: 999px;
+  color: #17231e;
+  background: #d3ef70;
+  box-shadow: 0 10px 35px #0e1e2d38;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 40px #0e1e2d4d;
+  }
+
+  &:focus-visible {
+    outline: 3px solid #e8794f;
+    outline-offset: 3px;
+  }
+}
+
+.panel {
+  position: absolute;
+  right: 0;
+  bottom: 68px;
+  display: flex;
+  width: min(390px, calc(100vw - 32px));
+  height: min(610px, calc(100dvh - 118px));
+  min-height: min(400px, calc(100dvh - 118px));
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #ffffff25;
+  border-radius: 18px;
+  color: #f5f4ef;
+  background: #17283e;
+  box-shadow: 0 24px 80px #101b2c52;
+}
+
+.header {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 19px 18px 16px;
+  border-bottom: 1px solid #ffffff1a;
+  background:
+    radial-gradient(ellipse at 100% 0, #354c5a 0, transparent 56%),
+    #17283e;
+}
+
+.headerIdentity {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  h2 {
+    margin: 3px 0 0;
+    font: 650 18px/1.2 var(--display, "Manrope", sans-serif);
+    letter-spacing: -0.035em;
+  }
+}
+
+.avatar {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid #d3ef706b;
+  border-radius: 11px;
+  color: #d3ef70;
+  background: #d3ef7014;
+}
+
+.kicker,
+.sourcesLabel {
+  margin: 0;
+  color: #d3ef70;
+  font: 8px/1.5 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.12em;
+}
+
+.closeButton {
+  position: absolute;
+  top: 16px;
+  right: 14px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid #ffffff2a;
+  border-radius: 50%;
+  color: #f5f4ef;
+  background: transparent;
+  cursor: pointer;
+
+  &:hover {
+    background: #ffffff12;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #d3ef70;
+    outline-offset: 2px;
+  }
+}
+
+.description {
+  margin: 12px 0 0 46px;
+  color: #bbc6c8;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.transcript {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 13px;
+  overflow-y: auto;
+  padding: 17px 15px;
+  overscroll-behavior: contain;
+  scrollbar-color: #667580 transparent;
+  scrollbar-width: thin;
+}
+
+.message {
+  max-width: 91%;
+  padding: 11px 12px;
+  border: 1px solid #ffffff17;
+  border-radius: 13px;
+
+  p {
+    margin: 0;
+    color: #f3f2ea;
+    font-size: 12px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+.assistantMessage {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
+  background: #ffffff0b;
+}
+
+.userMessage {
+  align-self: flex-end;
+  border-color: #d3ef7035;
+  border-top-right-radius: 4px;
+  background: #d3ef7018;
+}
+
+.sources {
+  display: grid;
+  gap: 6px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid #ffffff20;
+}
+
+.source {
+  display: grid;
+  gap: 2px;
+  padding-left: 8px;
+  border-left: 2px solid #d3ef70;
+  transition: border-color 150ms ease;
+
+  span {
+    color: #e5edcf;
+    font-size: 10px;
+    font-weight: 650;
+  }
+
+  small {
+    color: #aebbbc;
+    font-size: 9px;
+    line-height: 1.4;
+  }
+
+  &:hover {
+    border-color: #e8794f;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #d3ef70;
+    outline-offset: 3px;
+  }
+}
+
+.suggestions {
+  display: grid;
+  gap: 7px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.suggestion {
+  display: flex;
+  min-height: 39px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid #ffffff22;
+  border-radius: 8px;
+  color: #e2e8df;
+  background: #ffffff08;
+  text-align: left;
+  font-size: 10px;
+  cursor: pointer;
+
+  svg {
+    flex: 0 0 auto;
+    color: #d3ef70;
+  }
+
+  &:hover:not(:disabled) {
+    border-color: #d3ef7080;
+    background: #d3ef7010;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+}
+
+.loading {
+  align-self: flex-start;
+  margin: 0;
+  color: #c6d1bc;
+  font-size: 10px;
+}
+
+.composer {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 9px;
+  margin: 0 13px;
+  padding: 7px;
+  border: 1px solid #ffffff2a;
+  border-radius: 11px;
+  background: #0f1d2e;
+
+  &:focus-within {
+    border-color: #d3ef70a1;
+    box-shadow: 0 0 0 2px #d3ef701c;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    height: 35px;
+    padding: 0 5px;
+    border: 0;
+    outline: 0;
+    color: #f5f4ef;
+    background: transparent;
+    font: inherit;
+    font-size: 11px;
+
+    &::placeholder {
+      color: #9aa8a9;
+    }
+
+    &:disabled {
+      opacity: 0.7;
+    }
+  }
+}
+
+.sendButton {
+  display: grid;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  color: #17231e;
+  background: #d3ef70;
+  cursor: pointer;
+
+  &:disabled {
+    color: #a5b0a1;
+    background: #ffffff19;
+    cursor: not-allowed;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #f5f4ef;
+    outline-offset: 2px;
+  }
+}
+
+.disclaimer {
+  flex: 0 0 auto;
+  margin: 8px 12px 11px;
+  color: #aab6b7;
+  text-align: center;
+  font: 8px/1.4 var(--mono, "DM Mono", monospace);
+  letter-spacing: 0.025em;
+}
+
+@media (max-width: 520px) {
+  .widget {
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .panel {
+    right: -4px;
+    bottom: 65px;
+    width: min(390px, calc(100vw - 24px));
+    height: min(620px, calc(100dvh - 100px));
+  }
+
+  .launcher {
+    min-height: 50px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher {
+    transition: none;
+  }
+}

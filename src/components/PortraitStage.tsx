@@ -365,7 +365,7 @@ export default function PortraitStage({
           >
             <span className="loader-dot" />
             <span>
-              {failed ? "The 3D scene could not be loaded" : "Preparing the scene"}
+              {failed ? "The 3D scene could not be loaded" : "Waiting for me to appear..."}
             </span>
           </div>
         )}
@@ -387,12 +387,12 @@ export default function PortraitStage({
               <hemisphereLight args={[0xffeaf0, 0x26121e, 2.2]} />
               <directionalLight
                 position={[-3.5, 5, 4]}
-                intensity={3.1}
+                intensity={1}
                 color={0xffe5dc}
               />
               <directionalLight
                 position={[3.2, 2.5, -3]}
-                intensity={2.1}
+                intensity={1}
                 color={0x8e516f}
               />
               <Suspense fallback={null}>
