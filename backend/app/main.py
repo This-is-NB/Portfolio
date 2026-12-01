@@ -230,7 +230,11 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
         is_allowed = consume_chat_request(client_hash, settings)
     except (psycopg.Error, ValueError, RuntimeError) as error:
         error_code = getattr(error, "sqlstate", None)
-        logger.error("Chat rate limiting failed (database code: %s).", error_code)
+        logger.error(
+            "Chat rate limiting failed (database code: %s, error type: %s).",
+            error_code,
+            type(error).__name__,
+        )
         raise HTTPException(
             status_code=503,
             detail="The assistant's abuse protection is temporarily unavailable.",
