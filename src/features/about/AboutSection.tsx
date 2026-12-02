@@ -1,4 +1,5 @@
 import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
+import DepthCarousel from "../../components/DepthCarousel";
 import Styles from "./AboutSection.module.scss";
 
 const skillGroups = [
@@ -71,18 +72,33 @@ export default function AboutSection() {
       <div className={`about-details ${Styles.details}`} data-reveal>
         <div className="skills-block">
           <p className="eyebrow detail-label">WHAT I WORK WITH</p>
-          <div className={Styles.skillGroups}>
-            {skillGroups.map((group) => (
-              <div className={Styles.skillGroup} key={group.name}>
-                <p className="eyebrow">{group.name}</p>
-                <div className="skill-chips">
-                  {group.skills.map((skill) => (
-                    <span className={Styles.skill} key={skill}>{skill}</span>
-                  ))}
+          <DepthCarousel
+            className={Styles.skillCarousel}
+            items={skillGroups.map((group, index) => ({
+              label: group.name,
+              content: (
+                <div className={Styles.skillCard}>
+                  <div className={Styles.skillCardMeta}>
+                    <span>{String(index + 1).padStart(2, "0")}</span>
+                    <span>{group.skills.length} SKILLS</span>
+                  </div>
+                  <h3>{group.name}</h3>
+                  <div className={Styles.skillChips}>
+                    {group.skills.map((skill) => (
+                      <span className={Styles.skill} key={skill}>{skill}</span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ),
+            }))}
+            cardWidth={440}
+            cardHeight={350}
+            depth={110}
+            spread={30}
+            tilt={12}
+            visibleCards={3}
+            ariaLabel="Skills by category"
+          />
         </div>
         <div className="education-block">
           <p className="eyebrow detail-label">EDUCATION</p>
