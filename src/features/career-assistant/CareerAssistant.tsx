@@ -1,4 +1,4 @@
-import { ArrowUpRight, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
@@ -195,7 +195,10 @@ export default function CareerAssistant() {
           <header className={Styles.header}>
             <div className={Styles.headerIdentity}>
               <span className={Styles.avatar} aria-hidden="true">
-                <Sparkles size={16} />
+                <img
+                  src={`${import.meta.env.BASE_URL}naman-avatar.png`}
+                  alt=""
+                />
               </span>
               <div>
                 <p className={Styles.kicker}>CAREER KNOWLEDGE · RAG</p>

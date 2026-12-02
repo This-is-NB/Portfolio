@@ -135,7 +135,7 @@ This project demonstrates an end-to-end AI application pattern: collect project 
 
 ### Project: AI-enabled developer productivity
 
-AI-enabled engineering contributions include AIReady repository intelligence, ScrumWithAI sprint planning, AI-assisted DART-SEZ codebase onboarding, and developer productivity improvements. Keep these initiatives distinct:
+As part of his current JPMorgan Chase Software Development Engineer II experience (January 2026 to present), Naman works on AIReady repository intelligence and ScrumWithAI sprint planning alongside DART-SEZ delivery. His AI-enabled engineering contributions also include AI-assisted DART-SEZ codebase onboarding and developer productivity improvements. Keep these initiatives distinct:
 
 - AIReady focuses on repository/context engineering for coding agents.
 - ScrumWithAI focuses on retrieval-grounded sprint planning and delivery workflows.

@@ -10,11 +10,12 @@ const roles = [
     company: "JPMorgan Chase & Co.",
     location: "Bengaluru, India",
     summary:
-      "Technical lead and full-stack developer for DART-SEZ, an enterprise procurement and SEZ compliance workflow platform.",
+      "Technical lead and full-stack developer for DART-SEZ, alongside current engineering work on AIReady and ScrumWithAI.",
     highlights: [
       "Led architecture and delivery of a modular platform with 12+ backend modules and configurable workflows for 6+ request types.",
       "Integrated enterprise systems for identity, documents, procurement, and compliance, with resilient API handling and audit trails.",
-      "Built role-based React experiences and established Jenkins/Jules CI/CD pipelines; introduced AI-assisted onboarding tools.",
+      "Built role-based React experiences and established Jenkins/Jules CI/CD pipelines; introduced AI-assisted codebase onboarding.",
+      "Contributed to AIReady, a repository-intelligence platform for coding agents, and ScrumWithAI, a retrieval-grounded Jira sprint-planning initiative.",
     ],
     markers: ["12+ modules", "6+ workflows", "5+ integrations"],
   },

@@ -18,7 +18,7 @@ import * as THREE from "three";
 import gsap from "gsap";
 import Styles from "./PortraitStage.module.scss";
 
-const portraitPath = `${import.meta.env.BASE_URL}models/Naman%20standing%20rigged%20modal/base_basic_pbr.glb`;
+const portraitPath = `${import.meta.env.BASE_URL}models/Naman%20standing%20rigged%20modal/base_basic_shaded.glb`;
 
 export const MOONWALK_CLIP_NAME = "human_000037";
 export const SALUTE_CLIP_NAME = "human_000052";
