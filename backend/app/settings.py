@@ -9,10 +9,14 @@ load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 @dataclass(frozen=True)
 class Settings:
+    ai_provider: str
     openrouter_api_key: str | None
+    gemini_api_key: str | None
     chat_model: str
     chat_fallback_models: tuple[str, ...]
+    gemini_chat_model: str
     embedding_model: str
+    gemini_embedding_model: str
     database_url: str | None
     rate_limit_hash_secret: str | None
     allowed_origins: tuple[str, ...]
@@ -22,14 +26,20 @@ class Settings:
     chat_rate_limit_requests: int
     chat_rate_limit_window_seconds: int
 
+    @property
+    def active_provider_api_key(self) -> str | None:
+        if self.ai_provider == "gemini":
+            return self.gemini_api_key
+        return self.openrouter_api_key
+
 
 def get_settings() -> Settings:
     origins = os.getenv(
         "ALLOWED_ORIGINS",
-        "http://localhost:5173,https://this-is-nb.github.io",
+        "http://localhost:5173,http://127.0.0.1:5173,https://this-is-nb.github.io",
     )
     threshold = float(os.getenv("SIMILARITY_THRESHOLD", "0.28"))
-    retrieval_limit = int(os.getenv("RETRIEVAL_LIMIT", "8"))
+    retrieval_limit = int(os.getenv("RETRIEVAL_LIMIT", "5"))
     rate_limit_requests = int(os.getenv("CHAT_RATE_LIMIT_REQUESTS", "8"))
     rate_limit_window_seconds = int(
         os.getenv("CHAT_RATE_LIMIT_WINDOW_SECONDS", "600")
@@ -38,6 +48,9 @@ def get_settings() -> Settings:
         "OPENROUTER_CHAT_MODEL",
         "google/gemma-4-31b-it:free",
     )
+    ai_provider = os.getenv("AI_PROVIDER", "openrouter").strip().lower()
+    if ai_provider not in {"gemini", "openrouter"}:
+        raise ValueError("AI_PROVIDER must be either 'gemini' or 'openrouter'.")
     fallback_models = tuple(
         model.strip()
         for model in os.getenv(
@@ -60,12 +73,22 @@ def get_settings() -> Settings:
         raise ValueError("Chat model and fallback models must be unique.")
 
     return Settings(
+        ai_provider=ai_provider,
         openrouter_api_key=os.getenv("OPENROUTER_API_KEY"),
+        gemini_api_key=os.getenv("GEMINI_API_KEY"),
         chat_model=chat_model,
         chat_fallback_models=fallback_models,
+        gemini_chat_model=os.getenv(
+            "GEMINI_CHAT_MODEL",
+            "gemini-3.5-flash-lite",
+        ),
         embedding_model=os.getenv(
             "OPENROUTER_EMBEDDING_MODEL",
             "openai/text-embedding-3-small",
+        ),
+        gemini_embedding_model=os.getenv(
+            "GEMINI_EMBEDDING_MODEL",
+            "gemini-embedding-001",
         ),
         database_url=os.getenv("DATABASE_URL"),
         rate_limit_hash_secret=os.getenv("RATE_LIMIT_HASH_SECRET"),

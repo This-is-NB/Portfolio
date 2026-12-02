@@ -27,25 +27,29 @@ The hero portrait model lives under `public/models/` and plays its embedded salu
 
 ## Career assistant
 
-The floating career assistant uses a FastAPI API deployed separately from GitHub Pages. It retrieves from the reviewed public knowledge source at `backend/data/portfolio_knowledge.md`, uses Supabase PostgreSQL with `pgvector`, and calls OpenRouter from the backend. The raw career master document is not used by the ingestion pipeline.
+The floating career assistant uses a FastAPI API deployed separately from GitHub Pages. It retrieves from the reviewed public knowledge source at `backend/data/portfolio_knowledge.md`, uses Supabase PostgreSQL with `pgvector`, and supports Gemini or OpenRouter through the backend. The raw career master document is not used by the ingestion pipeline.
 
 ### Configuration checklist
 
-The message **“The assistant API URL is not configured”** means the frontend was built without `VITE_CHAT_API_URL`. It is a public API base URL, not a secret. The OpenRouter key and database URL are private and belong only on the backend.
+The message **“The assistant API URL is not configured”** means the frontend was built without `VITE_CHAT_API_URL`. It is a public API base URL, not a secret. Provider keys and the database URL are private and belong only on the backend.
 
 | Variable | Required? | Configure it here | Example / default |
 | --- | --- | --- | --- |
 | `VITE_CHAT_API_URL` | Yes for the live chat | Local `.env.local`; GitHub repository **Actions variable** for the Pages build | Local: `http://localhost:8000`; deployed: `https://portfolio-career-assistant-api.vercel.app` |
-| `OPENROUTER_API_KEY` | Yes | Backend `.env` locally; Vercel project environment variable | Your OpenRouter key; never prefix it with `VITE_` |
+| `AI_PROVIDER` | No | Backend `.env` locally; Vercel project environment variable | Select `gemini` or `openrouter`; defaults to `openrouter` for existing deployments |
+| `GEMINI_API_KEY` | When `AI_PROVIDER=gemini` | Backend `.env` locally; Vercel project environment variable | Gemini API key; never prefix it with `VITE_` |
+| `GEMINI_CHAT_MODEL` | No | Backend only | Defaults to `gemini-3.5-flash-lite` |
+| `GEMINI_EMBEDDING_MODEL` | No | Backend only | Defaults to `gemini-embedding-001`; outputs 1536 dimensions to match Supabase |
+| `OPENROUTER_API_KEY` | When `AI_PROVIDER=openrouter` | Backend `.env` locally; Vercel project environment variable | OpenRouter key; never prefix it with `VITE_` |
 | `DATABASE_URL` | Yes | Backend `.env` locally; Vercel project environment variable | Supabase Postgres connection URI with SSL enabled |
 | `RATE_LIMIT_HASH_SECRET` | Yes | Backend `.env` locally; Vercel project environment variable | A unique random secret for this API |
-| `ALLOWED_ORIGINS` | Yes | Backend `.env` locally; Vercel project environment variable | Production: `https://this-is-nb.github.io`; local development: `http://localhost:5173` |
+| `ALLOWED_ORIGINS` | Yes | Backend `.env` locally; Vercel project environment variable | Production: `https://this-is-nb.github.io`; local development: `http://localhost:5173,http://127.0.0.1:5173` |
 | `OPENROUTER_CHAT_MODEL` | No | Backend only | Defaults to `google/gemma-4-31b-it:free`; OpenRouter free-tier availability and rate limits apply |
 | `OPENROUTER_CHAT_FALLBACK_MODELS` | No | Backend only | Ordered free fallback IDs: `google/gemma-4-26b-a4b-it:free,particle-ai/particle-1:free`; used only when the primary model returns a provider error |
 | `OPENROUTER_EMBEDDING_MODEL` | No | Backend only | Defaults to `openai/text-embedding-3-small`; must produce 1536 dimensions |
 | `SITE_URL` | No | Backend only | Defaults to `https://this-is-nb.github.io/Portfolio/` |
 | `SIMILARITY_THRESHOLD` | No | Backend only | Defaults to `0.28` |
-| `RETRIEVAL_LIMIT` | No | Backend only | Defaults to `8` relevant knowledge chunks per question |
+| `RETRIEVAL_LIMIT` | No | Backend only | Defaults to `5` relevant knowledge chunks per question |
 | `CHAT_RATE_LIMIT_REQUESTS` | No | Backend only | Defaults to `8` |
 | `CHAT_RATE_LIMIT_WINDOW_SECONDS` | No | Backend only | Defaults to `600` |
 
@@ -63,12 +67,14 @@ The example templates are [`/.env.example`](./.env.example) for the frontend and
    Copy-Item .env.example .env
    ```
 
-3. Edit `backend/.env` and set a new server-side OpenRouter key, the Supabase Postgres connection string, and a unique random `RATE_LIMIT_HASH_SECRET`. Never put these credentials in frontend environment variables or commit them.
+3. Edit `backend/.env`; choose `AI_PROVIDER=gemini` or `AI_PROVIDER=openrouter`, set only the selected provider key, the Supabase Postgres connection string, and a unique random `RATE_LIMIT_HASH_SECRET`. Never put these credentials in frontend environment variables or commit them.
 4. Ingest the reviewed knowledge:
 
    ```powershell
    .\.venv\Scripts\python.exe -m scripts.ingest_knowledge
    ```
+
+   Ingestion uses the selected provider's embedding model. Re-run it whenever you switch providers so stored document vectors match the query vectors; the operation replaces the reviewed portfolio chunks in one database transaction.
 
 5. Start the API:
 
@@ -90,12 +96,12 @@ The API listens at `http://localhost:8000`; its health check is `/health`. Run b
 1. Create a Supabase project. In **Project Settings → Database**, copy its Postgres connection string and ensure SSL is enabled.
 2. In the Supabase SQL Editor, run `backend/supabase/migrations/001_portfolio_chunks.sql` to enable pgvector and create the chunk and rate-limit tables.
 3. Configure the local backend variables in `backend/.env` using `backend/.env.example`, then ingest the approved knowledge using the command in **Run locally**. This inserts the chunks and their embeddings into Supabase.
-4. The API is deployed as the Vercel project `portfolio-career-assistant-api`, linked to this repository with **Root Directory** set to `backend`. The project redeploys on pushes to `main`. In Vercel **Project → Settings → Environment Variables**, set `OPENROUTER_API_KEY`, `DATABASE_URL`, `RATE_LIMIT_HASH_SECRET`, and `ALLOWED_ORIGINS`. Use `https://this-is-nb.github.io` for the production origin; add `http://localhost:5173` only if local browser testing should also use the deployed API.
+4. The API is deployed as the Vercel project `portfolio-career-assistant-api`, linked to this repository with **Root Directory** set to `backend`. The project redeploys on pushes to `main`. In Vercel **Project → Settings → Environment Variables**, set `AI_PROVIDER`, the matching provider key (`GEMINI_API_KEY` or `OPENROUTER_API_KEY`), `DATABASE_URL`, `RATE_LIMIT_HASH_SECRET`, and `ALLOWED_ORIGINS`. Use `https://this-is-nb.github.io` for the production origin; add `http://localhost:5173` and/or `http://127.0.0.1:5173` only if local browser testing should also use the deployed API.
 5. The production API is `https://portfolio-career-assistant-api.vercel.app`; its `/health` endpoint should return `{"status":"ok"}`. On a new machine, link the backend once with `vercel link --cwd backend --yes --project portfolio-career-assistant-api`; after changing backend code or environment variables, deploy from the repository root with `vercel --cwd backend deploy --prod`.
 6. The GitHub Actions variable `VITE_CHAT_API_URL` is set to the API origin above. If you change it, update it under **Settings → Secrets and variables → Actions → Variables** and rebuild the Pages site. This value is not a secret.
 7. Push to `main` or manually run **Deploy to GitHub Pages**. The Vite build embeds the configured API URL; wait for Pages deployment to finish, then reload the portfolio.
 
-The API key is not a Vite variable and must never be exposed in the browser bundle. Do not copy the `EXPO_PUBLIC_OPENROUTER_API_KEY` configuration from the GymWaleBhaiya app; create/configure a backend-only secret instead. The API rate-limits each client to eight questions per ten minutes and stores only an HMAC hash of the client address for abuse prevention; expired hashes are pruned on incoming chat requests. CORS is not authentication; provider quotas and usage limits should also be configured. OpenRouter usage and free-model availability are subject to provider limits. The assistant uses Gemma 4 31B first, with only the explicitly configured fallback models; it never uses the dynamic `openrouter/free` router. OpenRouter fallbacks handle provider errors such as rate limits or downtime, but do not switch models if a provider returns a successful yet truncated answer.
+Provider keys are not Vite variables and must never be exposed in the browser bundle. The API rate-limits each client to eight questions per ten minutes and stores only an HMAC hash of the client address for abuse prevention; expired hashes are pruned on incoming chat requests. CORS is not authentication; provider quotas and usage limits should also be configured. Both providers use a 700-token output cap; only the latest four history messages and five retrieved chunks are sent to the model by default. OpenRouter mode uses the configured primary and fallback models; Gemini mode uses the configured Gemini models directly.
 
 The raw career DOCX should remain in the ignored `local-private/` folder. Only the reviewed public facts in `backend/data/portfolio_knowledge.md` are ingested.
 

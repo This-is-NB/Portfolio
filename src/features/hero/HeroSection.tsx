@@ -1,12 +1,43 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ArrowDown, ArrowDownRight, ArrowUpRight } from "lucide-react";
 import PortraitStage, { type CharacterMotion } from "../../components/PortraitStage";
 import Styles from "./HeroSection.module.scss";
 
+gsap.registerPlugin(ScrollTrigger);
+
 const firstName = "Naman";
 const lastName = "Bansal";
+
+const openingMotion: CharacterMotion = {
+  wave: 0,
+  walk: 0,
+  run: 0,
+  positionX: 0.38,
+  yaw: -0.08,
+  cameraX: 0.1,
+  cameraY: 1.42,
+  cameraZ: 4.9,
+  targetX: 0,
+  targetY: 1.08,
+};
+
+const storyMotions: CharacterMotion[] = [
+  {
+    wave: 0, walk: 1, run: 0, positionX: 0.48, yaw: 0.08,
+    cameraX: 0.12, cameraY: 1.5, cameraZ: 3.8, targetX: 0.12, targetY: 1.32,
+  },
+  {
+    wave: 0, walk: 0, run: 1, positionX: -0.82, yaw: 0.38,
+    cameraX: -0.12, cameraY: 1.43, cameraZ: 4.8, targetX: -0.12, targetY: 1.08,
+  },
+  {
+    wave: 0, walk: 0, run: 0, positionX: 0.5, yaw: -0.24,
+    cameraX: 0.2, cameraY: 1.68, cameraZ: 2.55, targetX: 0.2, targetY: 1.58,
+  },
+];
 
 
 function AnimatedName({ name, className }: { name: string; className?: string }) {
@@ -27,118 +58,123 @@ function AnimatedName({ name, className }: { name: string; className?: string })
 
 export default function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
-  const motion = useRef<CharacterMotion>({
-    wave: 0,
-    walk: 0,
-    run: 0,
-    sit: 0,
-    moonwalk: 0,
-    turn: 0,
-  });
+  const activeSceneRef = useRef(0);
+  const [activeScene, setActiveScene] = useState(0);
+  const motion = useRef<CharacterMotion>({ ...openingMotion });
 
   useGSAP(
     () => {
-      if (
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
-        document.visibilityState === "hidden"
-      ) {
-        return;
-      }
-      const timeline = gsap.timeline({ defaults: { ease: "power4.out" } });
-      timeline
-        .fromTo(
-          `.${Styles.eyebrow}`,
-          { autoAlpha: 0, y: 20, letterSpacing: "0.35em" },
-          { autoAlpha: 1, y: 0, letterSpacing: "0.19em", duration: 0.8 },
-        )
-        .fromTo(
-          `.${Styles.letter}`,
-          { yPercent: 120, rotateX: -75, autoAlpha: 0 },
-          {
-            yPercent: 0,
-            rotateX: 0,
-            autoAlpha: 1,
-            duration: 1.15,
-            stagger: { each: 0.045, from: "start" },
-          },
-          "-=0.4",
-        )
-        .fromTo(
-          `.${Styles.copyLine}`,
-          { y: 24, autoAlpha: 0, filter: "blur(8px)" },
-          {
-            y: 0,
-            autoAlpha: 1,
-            filter: "blur(0px)",
-            duration: 0.8,
-            stagger: 0.12,
-          },
-          "-=0.55",
-        )
-        .fromTo(
-          `.${Styles.actions}`,
-          { y: 18, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, duration: 0.7 },
-          "-=0.35",
-        )
-        .fromTo(
-          `.${Styles.meta}`,
-          { autoAlpha: 0, x: -18 },
-          { autoAlpha: 1, x: 0, duration: 0.65 },
-          "-=0.25",
-        );
+      const hero = heroRef.current;
+      if (!hero) return;
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
 
-      const allowedPoses = new Set<keyof CharacterMotion>([
-        "wave",
-        "walk",
-        "run",
-        "sit",
-        "moonwalk",
-      ]);
-      gsap.utils
-        .toArray<HTMLElement>("[data-pose]", heroRef.current)
-        .forEach((beat) => {
-          const pose = beat.dataset.pose as keyof CharacterMotion;
-          if (!allowedPoses.has(pose)) return;
-          const active: Partial<CharacterMotion> =
-            pose === "moonwalk"
-              ? { moonwalk: 1, turn: 0.62 }
-              : { [pose]: 1 };
-          const neutral: Partial<CharacterMotion> =
-            pose === "moonwalk"
-              ? { moonwalk: 0, turn: 0 }
-              : { [pose]: 0 };
-
-          const beatTimeline = gsap.timeline({
-            scrollTrigger: {
-              trigger: beat,
-              start: "top center",
-              end: "bottom center",
-              scrub: 0.7,
+      if (!reduceMotion && document.visibilityState !== "hidden") {
+        const timeline = gsap.timeline({ defaults: { ease: "power4.out" } });
+        timeline
+          .fromTo(
+            `.${Styles.eyebrow}`,
+            { autoAlpha: 0, y: 20, letterSpacing: "0.35em" },
+            { autoAlpha: 1, y: 0, letterSpacing: "0.19em", duration: 0.8 },
+          )
+          .fromTo(
+            `.${Styles.letter}`,
+            { yPercent: 120, rotateX: -75, autoAlpha: 0 },
+            {
+              yPercent: 0,
+              rotateX: 0,
+              autoAlpha: 1,
+              duration: 1.15,
+              stagger: { each: 0.045, from: "start" },
             },
-          });
-          beatTimeline
-            .to(motion.current, { ...neutral, duration: 0.16 }, 0)
-            .to(
-              motion.current,
-              { ...active, duration: 0.3, ease: "power2.out" },
-              0.2,
-            )
-            .to(motion.current, { ...active, duration: 0.2 }, 0.5)
-            .to(
-              motion.current,
-              { ...neutral, duration: 0.3, ease: "power2.inOut" },
-              0.7,
-            );
+            "-=0.4",
+          )
+          .fromTo(
+            `.${Styles.copyLine}`,
+            { y: 24, autoAlpha: 0, filter: "blur(8px)" },
+            {
+              y: 0,
+              autoAlpha: 1,
+              filter: "blur(0px)",
+              duration: 0.8,
+              stagger: 0.12,
+            },
+            "-=0.55",
+          )
+          .fromTo(
+            `.${Styles.actions}`,
+            { y: 18, autoAlpha: 0 },
+            { y: 0, autoAlpha: 1, duration: 0.7 },
+            "-=0.35",
+          )
+          .fromTo(
+            `.${Styles.meta}`,
+            { autoAlpha: 0, x: -18 },
+            { autoAlpha: 1, x: 0, duration: 0.65 },
+            "-=0.25",
+          );
+        gsap.to(`.${Styles.scrollIndicator}`, {
+          x: 12,
+          duration: 1,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+      }
+
+      const activateScene = (scene: number) => {
+        if (activeSceneRef.current === scene) return;
+        activeSceneRef.current = scene;
+        setActiveScene(scene);
+        gsap.killTweensOf(motion.current);
+        gsap.to(motion.current, {
+          ...(storyMotions[scene - 1] ?? openingMotion),
+          duration: reduceMotion ? 0.01 : 1.15,
+          ease: "power3.inOut",
+          overwrite: "auto",
         });
 
-      gsap.to(`.${Styles.scrollIndicator}`, {
-        x: 12,
-        duration: 1,
-        repeat: -1,
-        yoyo: true,
-        ease: "sine.inOut",
-      });
+        gsap.utils
+          .toArray<HTMLElement>(`.${Styles.storyBeat}`, hero)
+          .forEach((beat, index) => {
+            const content = beat.querySelectorAll(
+              `.${Styles.sceneKicker}, h3, p, .${Styles.metrics}, a`,
+            );
+            gsap.killTweensOf(content);
+            if (index === scene - 1 && content.length) {
+              gsap.fromTo(
+                content,
+                { autoAlpha: 0, y: reduceMotion ? 0 : 22, filter: "blur(7px)" },
+                {
+                  autoAlpha: 1,
+                  y: 0,
+                  filter: "blur(0px)",
+                  duration: reduceMotion ? 0.01 : 0.72,
+                  ease: "power3.out",
+                  stagger: reduceMotion ? 0 : 0.08,
+                  overwrite: true,
+                },
+              );
+            } else {
+              gsap.set(content, { autoAlpha: 0, y: 0, filter: "blur(0px)" });
+            }
+          });
+      };
+
+      gsap.utils
+        .toArray<HTMLElement>(`.${Styles.storyBeat}`, hero)
+        .forEach((beat, index) => {
+          ScrollTrigger.create({
+            trigger: beat,
+            start: "top 58%",
+            onEnter: () => activateScene(index + 1),
+            onEnterBack: () => activateScene(index + 1),
+            onLeaveBack: () => {
+              if (index === 0) activateScene(0);
+            },
+          });
+        });
     },
     { scope: heroRef },
   );
@@ -189,29 +225,58 @@ export default function HeroSection() {
           <span>SCROLL TO EXPLORE <ArrowDown aria-hidden="true" /></span>
         </div>
       </div>
-      <PortraitStage motion={motion} />
-      <div className={Styles.story} aria-label="Scroll through a few things I like to build">
-        <article className={Styles.storyBeat} data-pose="walk" data-reveal>
-          <span className={Styles.storyIndex}>01 / FIND THE RHYTHM</span>
-          <h3>Walk before<br />you run.</h3>
-          <p>Start with the real problem. Make the smallest useful thing. Then keep moving.</p>
+      <PortraitStage motion={motion} activeScene={activeScene} />
+      <div className={Styles.story} aria-label="Selected engineering work">
+        <article
+          className={Styles.storyBeat}
+          data-active={activeScene === 1}
+          data-layout="left"
+        >
+          <span className={Styles.sceneKicker}>01 / ENTERPRISE SYSTEMS · DART-SEZ</span>
+          <h3>Complex workflows.<br />Built to hold up.</h3>
+          <p>
+            Led architecture and full-stack delivery of a procurement and SEZ
+            compliance platform, connecting approval flows with enterprise systems.
+          </p>
+          <div className={Styles.metrics}>
+            <div><strong>12+</strong><span>backend modules</span></div>
+            <div><strong>6+</strong><span>workflow types</span></div>
+            <div><strong>5+</strong><span>integrations</span></div>
+          </div>
         </article>
-        <article className={Styles.storyBeat} data-pose="run" data-reveal>
-          <span className={Styles.storyIndex}>02 / PICK UP SPEED</span>
-          <h3>Make it<br />move.</h3>
-          <p>Good engineering turns slow, fragile workflows into something people can rely on.</p>
+        <article
+          className={Styles.storyBeat}
+          data-active={activeScene === 2}
+          data-layout="right"
+        >
+          <span className={Styles.sceneKicker}>02 / PERFORMANCE ENGINEERING</span>
+          <h3>15–16 hours<br />to 2–3 minutes.</h3>
+          <p>
+            Reworked a production data path with query tuning, bulk operations,
+            and asynchronous processing.
+          </p>
+          <div className={Styles.metrics}>
+            <div><strong>15–16 hrs</strong><span>before</span></div>
+            <div><strong>2–3 min</strong><span>after</span></div>
+          </div>
         </article>
-        <article className={Styles.storyBeat} data-pose="sit" data-reveal>
-          <span className={Styles.storyIndex}>03 / MAKE ROOM</span>
-          <h3>Pause.<br />Think it through.</h3>
-          <p>Clarity comes from stepping back, asking better questions, and designing for the long run.</p>
-        </article>
-        <article className={Styles.storyBeat} data-pose="moonwalk" data-reveal>
-          <span className={Styles.storyIndex}>04 / TAKE THE UNEXPECTED ROUTE</span>
-          <h3>Build with<br />a little wonder.</h3>
-          <p>From enterprise systems to experiments, I like finding a more human way through the problem.</p>
+        <article
+          className={Styles.storyBeat}
+          data-active={activeScene === 3}
+          data-layout="left"
+        >
+          <span className={Styles.sceneKicker}>03 / APPLIED ML &amp; NLP</span>
+          <h3>Useful models.<br />Real workflows.</h3>
+          <p>
+            Built recommendation, resume-matching, and no-code ML tools that
+            bring applied machine learning into everyday decisions.
+          </p>
+          <div className={Styles.metrics}>
+            <div><strong>10,000+</strong><span>products ranked</span></div>
+            <div><strong>1,000+</strong><span>resumes matched</span></div>
+          </div>
           <a className={Styles.storyLink} href="#work">
-            See what I have been working on <ArrowDownRight aria-hidden="true" />
+            Explore selected work <ArrowDownRight aria-hidden="true" />
           </a>
         </article>
       </div>

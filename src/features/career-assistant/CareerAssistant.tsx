@@ -1,4 +1,5 @@
 import { ArrowUpRight, MessageCircle, Send, Sparkles, X } from "lucide-react";
+import ReactMarkdown from "react-markdown";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Styles from "./CareerAssistant.module.scss";
@@ -221,7 +222,13 @@ export default function CareerAssistant() {
                 }`}
                 key={message.id}
               >
-                <p>{message.content}</p>
+                {message.role === "assistant" ? (
+                  <div className={Styles.markdown}>
+                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                  </div>
+                ) : (
+                  <p>{message.content}</p>
+                )}
                 {message.sources && message.sources.length > 0 && (
                   <div className={Styles.sources}>
                     <span className={Styles.sourcesLabel}>SOURCES</span>

@@ -20,8 +20,13 @@ def _embedding_text(chunk: KnowledgeChunk) -> str:
 
 def ingest() -> int:
     settings = get_settings()
-    if not settings.openrouter_api_key:
-        raise RuntimeError("Set OPENROUTER_API_KEY before ingestion.")
+    if not settings.active_provider_api_key:
+        key_name = (
+            "GEMINI_API_KEY"
+            if settings.ai_provider == "gemini"
+            else "OPENROUTER_API_KEY"
+        )
+        raise RuntimeError(f"Set {key_name} before ingestion.")
     if not settings.database_url:
         raise RuntimeError("Set DATABASE_URL before ingestion.")
 
@@ -32,6 +37,7 @@ def ingest() -> int:
     embeddings = create_embeddings(
         [_embedding_text(chunk) for chunk in chunks],
         settings,
+        task_type="RETRIEVAL_DOCUMENT",
     )
     if len(embeddings) != len(chunks):
         raise RuntimeError("Embedding count did not match the knowledge chunks.")

@@ -3,16 +3,40 @@
 }
 
 .stage {
+  position: relative;
+  isolation: isolate;
   transform-style: preserve-3d;
 
   canvas {
-    transition: filter 900ms ease, transform 900ms cubic-bezier(.2, .8, .2, 1);
+    transition: filter 900ms ease;
   }
 
   &:hover canvas {
-    filter: saturate(1.15) brightness(1.08);
-    transform: scale(1.025);
+    filter: saturate(1.12) brightness(1.04);
   }
+}
+
+.vignette {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 56% 48%, transparent 32%, #110d17a6 82%),
+    linear-gradient(180deg, #100c1600 55%, #100c1666 100%);
+  transition: background 900ms ease;
+}
+
+.stage[data-scene="2"] .vignette {
+  background:
+    radial-gradient(ellipse at 34% 50%, transparent 28%, #110d17b3 80%),
+    linear-gradient(180deg, #100c1600 48%, #100c1675 100%);
+}
+
+.stage[data-scene="3"] .vignette {
+  background:
+    radial-gradient(ellipse at 58% 40%, transparent 20%, #110d17c9 78%),
+    linear-gradient(180deg, #100c1626 0%, #100c1600 32%, #100c1688 100%);
 }
 
 .dragHint {
@@ -20,26 +44,11 @@
   align-items: center;
   gap: 7px;
   transition: opacity 350ms ease, transform 350ms ease;
-
-  svg {
-    width: 14px;
-    height: 14px;
-    color: var(--lime);
-    animation: hintNudge 1.8s ease-in-out infinite;
-  }
-}
-
-.spark {
-  width: 12px;
-  height: 12px;
-}
-
-@keyframes hintNudge {
-  0%, 100% { transform: translate(0, 0); }
-  50% { transform: translate(3px, 3px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .stage canvas { transition-duration: .01ms; }
-  .dragHint svg { animation: none; }
+  .stage canvas,
+  .vignette {
+    transition-duration: 0.01ms;
+  }
 }

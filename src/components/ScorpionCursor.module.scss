@@ -8,6 +8,10 @@
   pointer-events: none;
 }
 
+.canvasHidden {
+  opacity: 0;
+}
+
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .canvas {
     display: none;

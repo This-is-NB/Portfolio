@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interactive 3D Developer Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            surface: '#090a0f',
+            panel: 'rgba(15, 17, 26, 0.72)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #07080c;
+      color: #f4f4f5;
+      font-family: 'Inter', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: none;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+    .glass-panel {
+      background: rgba(13, 15, 23, 0.72);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    .pill-active {
+      background: #f4f4f5;
+      color: #090a0f;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.16);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 4px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+    #drop-overlay {
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- 3D Viewport -->
+  <div id="canvas-container"></div>
+
+  <!-- Drag & Drop Overlay -->
+  <div id="drop-overlay" class="fixed inset-0 z-50 pointer-events-none opacity-0 flex items-center justify-center bg-black/75 backdrop-blur-md">
+    <div class="glass-panel rounded-3xl p-8 text-center max-w-md mx-4 border border-indigo-400/40">
+      <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/40 flex items-center justify-center mx-auto mb-4 text-indigo-300">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-semibold text-white">Drop character.glb to Load Rig</h3>
+      <p class="text-sm text-zinc-400 mt-1">Automatically calibrates T-pose/A-pose bones, cursor tracking &amp; embedded clips.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-40 pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toast-inner" class="glass-panel px-4 py-2.5 rounded-full text-xs font-medium text-zinc-100 flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <span id="toast-text">Loaded model</span>
+    </div>
+  </div>
+
+  <!-- Top Navigation Header -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-4 sm:p-6 flex items-center justify-between gap-3 pointer-events-none">
+    <div class="glass-panel rounded-full px-4 py-2 flex items-center gap-3 pointer-events-auto">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></div>
+      <span class="text-xs sm:text-sm font-semibold tracking-tight text-white">ALEX.DEV</span>
+      <span class="hidden sm:inline text-xs text-zinc-500 font-mono">/ 3D RIG PORTFOLIO</span>
+    </div>
+
+    <nav class="glass-panel rounded-full p-1 flex items-center gap-1 pointer-events-auto">
+      <button data-section="hero" class="section-btn pill-active px-3 sm:px-4 py-1.5 rounded-full text-xs transition">Overview</button>
+      <button data-section="work" class="section-btn px-3 sm:px-4 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition">Projects</button>
+      <button data-section="rig" class="section-btn px-3 sm:px-4 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition">Rig &amp; Tech</button>
+    </nav>
+
+    <div class="flex items-center gap-2 pointer-events-auto">
+      <input type="file" id="glb-file-input" accept=".glb,.gltf" class="hidden" />
+      <button id="load-glb-btn" class="glass-panel hover:bg-white/10 active:scale-95 transition rounded-full px-3.5 sm:px-4 py-2 text-xs font-medium text-white flex items-center gap-2 cursor-pointer">
+        <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M12 4v12m0-12L8 8m4-4l4 4" />
+        </svg>
+        <span>Load .glb</span>
+      </button>
+      <button id="reset-rig-btn" class="hidden glass-panel hover:bg-white/10 transition rounded-full px-3 py-2 text-xs text-zinc-300 hover:text-white cursor-pointer" title="Switch back to built-in rig">
+        Built-in
+      </button>
+    </div>
+  </header>
+
+  <!-- Left Contextual Portfolio Card -->
+  <aside id="side-card" class="fixed left-4 sm:left-6 top-20 sm:top-24 z-20 w-[calc(100vw-2rem)] sm:w-80 md:w-96 max-h-[58vh] overflow-y-auto custom-scroll glass-panel rounded-3xl p-5 sm:p-6 transition-all duration-300">
+    <!-- Section: Overview -->
+    <div id="panel-hero" class="section-panel space-y-4">
+      <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-[11px] font-mono text-indigo-300">
+        <span>INTERACTIVE HUMANOID RIG</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-white leading-tight">
+        Creative Engineer &amp; 3D Web Architect.
+      </h1>
+      <p class="text-xs sm:text-sm text-zinc-400 leading-relaxed">
+        Move your cursor to steer head &amp; spine tracking, scroll to zoom, drag to orbit, or click the character to cycle animations. Drop your <span class="text-zinc-200 font-mono">.glb</span> anytime to inspect your own rig.
+      </p>
+      <div class="pt-1 flex flex-wrap gap-2 text-[11px] font-mono text-zinc-400">
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Scroll: Zoom</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Drag: Orbit</span>
+        <span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10">Click: Pose</span>
+      </div>
+    </div>
+
+    <!-- Section: Projects -->
+    <div id="panel-work" class="section-panel hidden space-y-3.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Selected Systems</h2>
+        <span class="text-[11px] font-mono text-zinc-400">03 BUILDS</span>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-indigo-400/40 transition space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Procedural IK Locomotion</span>
+          <span class="text-[10px] font-mono text-indigo-300">WebGL / Three.js</span>
+        </div>
+        <p class="text-xs text-zinc-400 leading-relaxed">Real-time quaternion look-at solver layered over baked skeletal clips.</p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-indigo-400/40 transition space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">glTF Rig Inspector &amp; Retargeter</span>
+          <span class="text-[10px] font-mono text-emerald-300">52-Bone Rig</span>
+        </div>
+        <p class="text-xs text-zinc-400 leading-relaxed">Automatic T-pose/A-pose calibration and semantic bone mapping for humanoid meshes.</p>
+      </div>
+      <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-indigo-400/40 transition space-y-1">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-white">Spatial UI Stage</span>
+          <span class="text-[10px] font-mono text-amber-300">60 FPS</span>
+        </div>
+        <p class="text-xs text-zinc-400 leading-relaxed">Adaptive camera framing presets synchronized with portfolio storytelling.</p>
+      </div>
+    </div>
+
+    <!-- Section: Rig & Tech -->
+    <div id="panel-rig" class="section-panel hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-base font-semibold text-white">Rig Telemetry</h2>
+        <span id="rig-mode-badge" class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">BUILT-IN RIG</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 text-xs">
+        <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+          <div class="text-[10px] font-mono text-zinc-400">BONES</div>
+          <div id="stat-bones" class="text-sm font-semibold text-white mt-0.5">18 Joints</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/[0.03] border border-white/10">
+          <div class="text-[10px] font-mono text-zinc-400">TRIANGLES</div>
+          <div id="stat-tris" class="text-sm font-semibold text-white mt-0.5">4.2k</div>
+        </div>
+      </div>
+
+      <!-- Tracking Toggle & Strength -->
+      <div class="p-3 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-zinc-200">Cursor Look-At Tracking</span>
+          <button id="toggle-tracking-btn" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 cursor-pointer">ON</button>
+        </div>
+        <div class="space-y-1">
+          <div class="flex justify-between text-[11px] text-zinc-400">
+            <span>Tracking Strength</span>
+            <span id="tracking-strength-val" class="font-mono text-zinc-200">100%</span>
+          </div>
+          <input id="tracking-strength-slider" type="range" min="0" max="150" value="100" class="w-full accent-indigo-400 cursor-pointer" />
+        </div>
+        <div id="arm-relax-control" class="hidden space-y-1 pt-1 border-t border-white/10">
+          <div class="flex justify-between text-[11px] text-zinc-400">
+            <span>Arm Relax Angle (T-Pose)</span>
+            <span id="arm-relax-val" class="font-mono text-zinc-200">68°</span>
+          </div>
+          <input id="arm-relax-slider" type="range" min="0" max="85" value="68" class="w-full accent-indigo-400 cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Mapped Semantic Bones -->
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-mono text-zinc-400 uppercase">Detected Hierarchy</div>
+        <div id="bone-list" class="max-h-28 overflow-y-auto custom-scroll text-[11px] font-mono text-zinc-300 space-y-1 p-2.5 rounded-xl bg-black/30 border border-white/5">
+          Hips → Spine → Spine2 → Neck → Head
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Embedded GLB Clips Bar (Shown when a .glb with animations is loaded) -->
+  <div id="glb-clips-bar" class="hidden fixed bottom-32 left-1/2 -translate-x-1/2 z-20 max-w-[94vw]">
+    <div class="glass-panel rounded-full px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto custom-scroll">
+      <span class="text-[10px] font-mono uppercase text-indigo-300 px-2 shrink-0">GLB Clips</span>
+      <div id="glb-clips-list" class="flex items-center gap-1"></div>
+    </div>
+  </div>
+
+  <!-- Bottom Camera & Procedural Pose Controls -->
+  <footer class="fixed bottom-4 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 w-full max-w-[95vw] pointer-events-none">
+    <!-- Camera Presets -->
+    <div class="glass-panel rounded-full p-1 flex items-center gap-1 pointer-events-auto">
+      <span class="text-[11px] font-mono text-zinc-400 px-2.5">Camera</span>
+      <button data-cam="full" class="cam-btn pill-active px-3 py-1 rounded-full text-xs transition cursor-pointer">Full Body</button>
+      <button data-cam="upper" class="cam-btn px-3 py-1 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Upper</button>
+      <button data-cam="closeup" class="cam-btn px-3 py-1 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Close-Up</button>
+    </div>
+
+    <!-- Procedural Pose Controls -->
+    <div class="glass-panel rounded-full p-1.5 flex items-center gap-1 overflow-x-auto max-w-full pointer-events-auto">
+      <button data-pose="Idle" class="pose-btn pill-active px-3.5 py-1.5 rounded-full text-xs transition cursor-pointer">Idle</button>
+      <button data-pose="Wave" class="pose-btn px-3.5 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Wave</button>
+      <button data-pose="Walk" class="pose-btn px-3.5 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Walk</button>
+      <button data-pose="Run" class="pose-btn px-3.5 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Run</button>
+      <button data-pose="Focus" class="pose-btn px-3.5 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Focus</button>
+      <button data-pose="Action" class="pose-btn px-3.5 py-1.5 rounded-full text-xs text-zinc-300 hover:text-white transition cursor-pointer">Action</button>
+    </div>
+  </footer>
+
+  <!-- Three.js & Loaders -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // -------------------------------------------------------------------------
+    // Scene, Camera, Renderer & Lighting
+    // -------------------------------------------------------------------------
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x07080c);
+    scene.fog = new THREE.FogExp2(0x07080c, 0.085);
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0.25, 1.35, 3.6);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    container.appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.enablePan = false;
+    controls.minDistance = 0.85;
+    controls.maxDistance = 6.5;
+    controls.maxPolarAngle = Math.PI * 0.54;
+    controls.target.set(0, 0.98, 0);
+
+    // Three-point studio lighting
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x1e1b4b, 1.1);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
+    keyLight.position.set(2.5, 4.2, 3.5);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x818cf8, 1.4);
+    rimLight.position.set(-3.0, 2.6, -2.5);
+    scene.add(rimLight);
+
+    const fillLight = new THREE.DirectionalLight(0x93c5fd, 0.7);
+    fillLight.position.set(-2.2, 1.2, 2.5);
+    scene.add(fillLight);
+
+    // Subtle floor grid & soft radial contact shadow
+    const gridHelper = new THREE.GridHelper(14, 28, 0x27272a, 0x14151c);
+    gridHelper.position.y = 0;
+    scene.add(gridHelper);
+
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128;
+    shadowCanvas.height = 128;
+    const sCtx = shadowCanvas.getContext('2d');
+    const grad = sCtx.createRadialGradient(64, 64, 6, 64, 64, 60);
+    grad.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
+    grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    sCtx.fillStyle = grad;
+    sCtx.fillRect(0, 0, 128, 128);
+    const contactShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.5, 1.5),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+    );
+    contactShadow.rotation.x = -Math.PI / 2;
+    contactShadow.position.y = 0.002;
+    scene.add(contactShadow);
+
+    // -------------------------------------------------------------------------
+    // App State
+    // -------------------------------------------------------------------------
+    let mode = 'procedural'; // 'procedural' | 'glb'
+    let proceduralState = 'Idle';
+    const POSES = ['Idle', 'Wave', 'Walk', 'Run', 'Focus', 'Action'];
+
+    let trackingEnabled = true;
+    let trackingStrength = 1.0;
+    let armRelaxAngleDeg = 68;
+    let isTPoseRig = false;
+
+    const pointerNDC = new THREE.Vector2(0, 0);
+    const smoothedPointerNDC = new THREE.Vector2(0, 0);
+
+    // Camera framing presets
+    const cameraPresets = {
+      full: { pos: new THREE.Vector3(0.22, 1.28, 3.55), target: new THREE.Vector3(0, 0.96, 0) },
+      upper: { pos: new THREE.Vector3(0.18, 1.48, 2.05), target: new THREE.Vector3(0, 1.32, 0) },
+      closeup: { pos: new THREE.Vector3(0.12, 1.62, 1.25), target: new THREE.Vector3(0, 1.56, 0) },
+    };
+    let activeCamPreset = 'full';
+    let targetZoomDistance = camera.position.distanceTo(controls.target);
+    let isTransitioningCamera = false;
+    let desiredCamPos = cameraPresets.full.pos.clone();
+    let desiredCamTarget = cameraPresets.full.target.clone();
+
+    // -------------------------------------------------------------------------
+    // Built-in Articulated Humanoid Rig
+    // -------------------------------------------------------------------------
+    const procRoot = new THREE.Group();
+    scene.add(procRoot);
+    const procJoints = {};
+
+    function buildProceduralCharacter() {
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1c27d, roughness: 0.45, metalness: 0.05 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0x3b82f6, roughness: 0.55, metalness: 0.08 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65, metalness: 0.05 });
+      const shoeMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.1 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.7 });
+      const visorMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.15, metalness: 0.8, emissive: 0x0284c7, emissiveIntensity: 0.35 });
+
+      const hips = new THREE.Group();
+      hips.position.y = 0.96;
+      procRoot.add(hips);
+      procJoints.Hips = hips;
+
+      const pelvisMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.145, 0.1, 8, 16), pantsMat);
+      pelvisMesh.rotation.z = Math.PI / 2;
+      hips.add(pelvisMesh);
+
+      const spine = new THREE.Group();
+      spine.position.y = 0.08;
+      hips.add(spine);
+      procJoints.Spine = spine;
+
+      const lowerTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.14, 0.24, 16), shirtMat);
+      lowerTorso.position.y = 0.12;
+      spine.add(lowerTorso);
+
+      const spine2 = new THREE.Group();
+      spine2.position.y = 0.24;
+      spine.add(spine2);
+      procJoints.Spine2 = spine2;
+
+      const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.155, 0.26, 16), shirtMat);
+      chest.position.y = 0.13;
+      spine2.add(chest);
+
+      const neck = new THREE.Group();
+      neck.position.y = 0.27;
+      spine2.add(neck);
+      procJoints.Neck = neck;
+
+      const neckMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.09, 12), skinMat);
+      neckMesh.position.y = 0.04;
+      neck.add(neckMesh);
+
+      const head = new THREE.Group();
+      head.position.y = 0.09;
+      neck.add(head);
+      procJoints.Head = head;
+
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), skinMat);
+      headMesh.scale.set(0.92, 1.08, 0.96);
+      headMesh.position.y = 0.12;
+      head.add(headMesh);
+
+      const hairMesh = new THREE.Mesh(new THREE.SphereGeometry(0.136, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat);
+      hairMesh.scale.set(0.94, 1.06, 0.98);
+      hairMesh.position.set(0, 0.135, -0.01);
+      head.add(hairMesh);
+
+      const glasses = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.042, 0.03), visorMat);
+      glasses.position.set(0, 0.13, 0.118);
+      head.add(glasses);
+
+      function buildArm(side) {
+        const sign = side === 'Left' ? 1 : -1;
+        const shoulder = new THREE.Group();
+        shoulder.position.set(sign * 0.22, 0.22, 0);
+        spine2.add(shoulder);
+        procJoints[side + 'Arm'] = shoulder;
+
+        const upperArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.2, 8, 12), shirtMat);
+        upperArmMesh.position.y = -0.12;
+        shoulder.add(upperArmMesh);
+
+        const elbow = new THREE.Group();
+        elbow.position.y = -0.25;
+        shoulder.add(elbow);
+        procJoints[side + 'ForeArm'] = elbow;
+
+        const foreArmMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.04, 0.19, 8, 12), skinMat);
+        foreArmMesh.position.y = -0.11;
+        elbow.add(foreArmMesh);
+
+        const hand = new THREE.Group();
+        hand.position.y = -0.23;
+        elbow.add(hand);
+        procJoints[side + 'Hand'] = hand;
+
+        const handMesh = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.095, 0.08), skinMat);
+        handMesh.position.y = -0.045;
+        hand.add(handMesh);
+      }
+      buildArm('Left');
+      buildArm('Right');
+
+      function buildLeg(side) {
+        const sign = side === 'Left' ? 1 : -1;
+        const hip = new THREE.Group();
+        hip.position.set(sign * 0.095, -0.02, 0);
+        hips.add(hip);
+        procJoints[side + 'UpLeg'] = hip;
+
+        const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.068, 0.32, 8, 12), pantsMat);
+        thigh.position.y = -0.2;
+        hip.add(thigh);
+
+        const knee = new THREE.Group();
+        knee.position.y = -0.42;
+        hip.add(knee);
+        procJoints[side + 'Leg'] = knee;
+
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.32, 8, 12), pantsMat);
+        shin.position.y = -0.2;
+        knee.add(shin);
+
+        const foot = new THREE.Group();
+        foot.position.y = -0.42;
+        knee.add(foot);
+        procJoints[side + 'Foot'] = foot;
+
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.095, 0.07, 0.21), shoeMat);
+        shoe.position.set(0, -0.035, 0.05);
+        foot.add(shoe);
+      }
+      buildLeg('Left');
+      buildLeg('Right');
+    }
+    buildProceduralCharacter();
+
+    // -------------------------------------------------------------------------
+    // Custom GLB Rig State, Bone Calibration & Solvers
+    // -------------------------------------------------------------------------
+    let glbModel = null;
+    let glbMixer = null;
+    let glbActions = new Map();
+    let activeGlbAction = null;
+    const semanticBones = {};
+    const bindQuaternions = new Map();
+    const currentPoseOffsets = {};
+
+    const _vA = new THREE.Vector3();
+    const _vB = new THREE.Vector3();
+    const _vC = new THREE.Vector3();
+    const _qA = new THREE.Quaternion();
+    const _qB = new THREE.Quaternion();
+    const _parentWorldQuat = new THREE.Quaternion();
+    const _parentInvQuat = new THREE.Quaternion();
+    const _deltaQuat = new THREE.Quaternion();
+    const _targetLocalQuat = new THREE.Quaternion();
+    const _euler = new THREE.Euler();
+
+    function mapGlbBones(root) {
+      Object.keys(semanticBones).forEach((k) => delete semanticBones[k]);
+      bindQuaternions.clear();
+      const allBones = [];
+
+      root.traverse((obj) => {
+        if (obj.isBone) {
+          allBones.push(obj);
+          bindQuaternions.set(obj, obj.quaternion.clone());
+          const n = obj.name.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+          if (!semanticBones.Hips && (n === 'hips' || n.endsWith('hips') || n === 'pelvis')) semanticBones.Hips = obj;
+          else if (!semanticBones.Spine && (n === 'spine' || n.endsWith('spine'))) semanticBones.Spine = obj;
+          else if (!semanticBones.Spine1 && (n === 'spine1' || n.endsWith('spine1'))) semanticBones.Spine1 = obj;
+          else if (!semanticBones.Spine2 && (n === 'spine2' || n.endsWith('spine2') || n === 'chest')) semanticBones.Spine2 = obj;
+          else if (!semanticBones.Neck && (n === 'neck' || n.endsWith('neck'))) semanticBones.Neck = obj;
+          else if (!semanticBones.Head && (n === 'head' || n.endsWith('head'))) semanticBones.Head = obj;
+          else if (!semanticBones.LeftArm && (n.includes('leftarm') || n.includes('upperarml') || n === 'arml')) semanticBones.LeftArm = obj;
+          else if (!semanticBones.LeftForeArm && (n.includes('leftforearm') || n.includes('lowerarml') || n === 'forearml')) semanticBones.LeftForeArm = obj;
+          else if (!semanticBones.LeftHand && (n.includes('lefthand') || n === 'handl')) semanticBones.LeftHand = obj;
+          else if (!semanticBones.RightArm && (n.includes('rightarm') || n.includes('upperarmr') || n === 'armr')) semanticBones.RightArm = obj;
+          else if (!semanticBones.RightForeArm && (n.includes('rightforearm') || n.includes('lowerarmr') || n === 'forearmr')) semanticBones.RightForeArm = obj;
+          else if (!semanticBones.RightHand && (n.includes('righthand') || n === 'handr')) semanticBones.RightHand = obj;
+          else if (!semanticBones.LeftUpLeg && (n.includes('leftupleg') || n.includes('thighl'))) semanticBones.LeftUpLeg = obj;
+          else if (!semanticBones.LeftLeg && (n.includes('leftleg') || n.includes('calfl') || n.includes('shinl'))) semanticBones.LeftLeg = obj;
+          else if (!semanticBones.LeftFoot && (n.includes('leftfoot') || n === 'footl')) semanticBones.LeftFoot = obj;
+          else if (!semanticBones.RightUpLeg && (n.includes('rightupleg') || n.includes('thighr'))) semanticBones.RightUpLeg = obj;
+          else if (!semanticBones.RightLeg && (n.includes('rightleg') || n.includes('calfr') || n.includes('shinr'))) semanticBones.RightLeg = obj;
+          else if (!semanticBones.RightFoot && (n.includes('rightfoot') || n === 'footr')) semanticBones.RightFoot = obj;
+        }
+      });
+
+      if (!semanticBones.Spine2 && semanticBones.Spine1) semanticBones.Spine2 = semanticBones.Spine1;
+      if (!semanticBones.Spine2 && semanticBones.Spine) semanticBones.Spine2 = semanticBones.Spine;
+      return allBones;
+    }
+
+    function autoCalibrateBindPose() {
+      if (!glbModel || !semanticBones.LeftArm || !semanticBones.LeftForeArm) {
+        isTPoseRig = false;
+        return;
+      }
+      glbModel.updateMatrixWorld(true);
+      semanticBones.LeftArm.getWorldPosition(_vA);
+      semanticBones.LeftForeArm.getWorldPosition(_vB);
+      const armDir = _vB.clone().sub(_vA).normalize();
+      // Measure angle from straight down (0, -1, 0)
+      const angleFromDown = THREE.MathUtils.radToDeg(Math.acos(THREE.MathUtils.clamp(armDir.y * -1, -1, 1)));
+      if (angleFromDown > 48) {
+        isTPoseRig = true;
+        armRelaxAngleDeg = Math.round(THREE.MathUtils.clamp(angleFromDown - 20, 50, 74));
+      } else {
+        isTPoseRig = false;
+        armRelaxAngleDeg = 0;
+      }
+      const slider = document.getElementById('arm-relax-slider');
+      const valLabel = document.getElementById('arm-relax-val');
+      if (slider && valLabel) {
+        slider.value = armRelaxAngleDeg;
+        valLabel.textContent = `${armRelaxAngleDeg}°`;
+      }
+    }
+
+    // Apply world-space Euler rotation offset (X=pitch, Y=yaw, Z=roll) onto a bone cleanly
+    function applyWorldSpaceBoneOffset(bone, rx, ry, rz, alpha = 1.0) {
+      if (!bone || !bone.parent) return;
+      bone.parent.updateWorldMatrix(true, false);
+      bone.parent.getWorldQuaternion(_parentWorldQuat);
+      _parentInvQuat.copy(_parentWorldQuat).invert();
+
+      _euler.set(rx, ry, rz, 'YXZ');
+      _deltaQuat.setFromEuler(_euler);
+
+      _targetLocalQuat
+        .copy(_parentInvQuat)
+        .multiply(_deltaQuat)
+        .multiply(_parentWorldQuat)
+        .multiply(bone.quaternion);
+
+      if (alpha >= 0.999) {
+        bone.quaternion.copy(_targetLocalQuat);
+      } else {
+        bone.quaternion.slerp(_targetLocalQuat, alpha);
+      }
+    }
+
+    // Aim a bone's longitudinal axis (bone -> childBone) directly along a desired world direction
+    function aimBoneAxisWorld(bone, childBone, desiredWorldDir, twistRad = 0) {
+      if (!bone || !bone.parent || !childBone) return;
+      glbModel.updateMatrixWorld(true);
+
+      bone.getWorldPosition(_vA);
+      childBone.getWorldPosition(_vB);
+      const currentDir = _vB.sub(_vA);
+      if (currentDir.lengthSq() < 1e-8) return;
+      currentDir.normalize();
+
+      const targetDir = _vC.copy(desiredWorldDir).normalize();
+      _deltaQuat.setFromUnitVectors(currentDir, targetDir);
+
+      if (Math.abs(twistRad) > 1e-4) {
+        _qA.setFromAxisAngle(targetDir, twistRad);
+        _deltaQuat.premultiply(_qA);
+      }
+
+      bone.parent.getWorldQuaternion(_parentWorldQuat);
+      _parentInvQuat.copy(_parentWorldQuat).invert();
+
+      _targetLocalQuat
+        .copy(_parentInvQuat)
+        .multiply(_deltaQuat)
+        .multiply(_parentWorldQuat)
+        .multiply(bone.quaternion);
+
+      bone.quaternion.copy(_targetLocalQuat);
+      glbModel.updateMatrixWorld(true);
+    }
+
+    // -------------------------------------------------------------------------
+    // Procedural Pose Solver (Shared by Built-in Rig & Custom GLB Rig)
+    // -------------------------------------------------------------------------
+    function computeTargetPose(elapsed, isCustomGlb) {
+      const relaxRad = isCustomGlb && isTPoseRig ? THREE.MathUtils.degToRad(armRelaxAngleDeg) : 0;
+      const t = {
+        Hips: [0, 0, 0],
+        Spine: [0, 0, 0],
+        Spine2: [0, 0, 0],
+        Neck: [0, 0, 0],
+        Head: [0, 0, 0],
+        LeftArm: [0.06, 0.05, -relaxRad + 0.05],
+        LeftForeArm: [-0.14, 0, 0],
+        LeftHand: [0, 0, 0],
+        RightArm: [0.06, -0.05, relaxRad - 0.05],
+        RightForeArm: [-0.14, 0, 0],
+        RightHand: [0, 0, 0],
+        LeftUpLeg: [0, 0, 0.02],
+        LeftLeg: [0, 0, 0],
+        LeftFoot: [0, 0, 0],
+        RightUpLeg: [0, 0, -0.02],
+        RightLeg: [0, 0, 0],
+        RightFoot: [0, 0, 0],
+      };
+
+      const breath = Math.sin(elapsed * 2.2);
+
+      if (proceduralState === 'Idle') {
+        t.Spine[0] = breath * 0.02;
+        t.Spine2[0] = breath * 0.025;
+        t.Spine2[2] = Math.sin(elapsed * 1.1) * 0.015;
+        t.LeftArm[2] = -relaxRad + 0.06 - breath * 0.02;
+        t.RightArm[2] = relaxRad - 0.06 + breath * 0.02;
+        t.LeftForeArm[0] = -0.16 - breath * 0.02;
+        t.RightForeArm[0] = -0.16 - breath * 0.02;
+      } else if (proceduralState === 'Wave') {
+        const waveCycle = Math.sin(elapsed * 4.2);
+        t.Spine2[2] = 0.04;
+        t.Spine2[1] = -0.06;
+        t.Head[2] = -0.05;
+        t.LeftArm[2] = -relaxRad + 0.08 - breath * 0.015;
+        t.LeftForeArm[0] = -0.18;
+
+        // Built-in rig wave angles (GLB rig uses world-space arm solver below)
+        if (!isCustomGlb) {
+          t.RightArm = [-0.25, -0.25, -2.35];
+          t.RightForeArm = [-0.45, 0.35, -0.45 + waveCycle * 0.32];
+          t.RightHand = [0.1, 0.35, waveCycle * 0.25];
+        }
+      } else if (proceduralState === 'Walk') {
+        const stride = elapsed * 4.6;
+        const s = Math.sin(stride);
+        const c = Math.cos(stride);
+        t.Spine[1] = -s * 0.07;
+        t.Spine2[1] = -s * 0.09;
+        t.Spine[0] = 0.06;
+        t.LeftUpLeg = [s * 0.45, 0, 0.02];
+        t.LeftLeg = [Math.max(0, -c) * 0.65, 0, 0];
+        t.LeftFoot = [-s * 0.15, 0, 0];
+        t.RightUpLeg = [-s * 0.45, 0, -0.02];
+        t.RightLeg = [Math.max(0, c) * 0.65, 0, 0];
+        t.RightFoot = [s * 0.15, 0, 0];
+
+        t.LeftArm = [-s * 0.38, 0, -relaxRad + 0.06];
+        t.LeftForeArm = [-0.22 - Math.max(0, s) * 0.28, 0, 0];
+        t.RightArm = [s * 0.38, 0, relaxRad - 0.06];
+        t.RightForeArm = [-0.22 - Math.max(0, -s) * 0.28, 0, 0];
+      } else if (proceduralState === 'Run') {
+        const stride = elapsed * 8.4;
+        const s = Math.sin(stride);
+        const c = Math.cos(stride);
+        t.Spine[0] = 0.16;
+        t.Spine2[0] = 0.12;
+        t.Spine[1] = -s * 0.11;
+        t.Spine2[1] = -s * 0.14;
+        t.Hips[2] = s * 0.04;
+
+        t.LeftUpLeg = [s * 0.78, 0, 0.02];
+        t.LeftLeg = [Math.max(0, -c) * 1.18 + 0.15, 0, 0];
+        t.LeftFoot = [-s * 0.25, 0, 0];
+        t.RightUpLeg = [-s * 0.78, 0, -0.02];
+        t.RightLeg = [Math.max(0, c) * 1.18 + 0.15, 0, 0];
+        t.RightFoot = [s * 0.25, 0, 0];
+
+        t.LeftArm = [-s * 0.72, 0.15, -relaxRad + 0.1];
+        t.LeftForeArm = [-1.15 - Math.max(0, s) * 0.25, 0, 0];
+        t.RightArm = [s * 0.72, -0.15, relaxRad - 0.1];
+        t.RightForeArm = [-1.15 - Math.max(0, -s) * 0.25, 0, 0];
+      } else if (proceduralState === 'Focus') {
+        t.Spine[0] = 0.08;
+        t.Spine2[0] = 0.09;
+        t.Neck[0] = 0.06;
+        t.LeftArm = [-0.32, 0.35, -relaxRad + 0.18];
+        t.LeftForeArm = [-1.05, 0.4, 0];
+        t.RightArm = [-0.35, -0.35, relaxRad - 0.18];
+        t.RightForeArm = [-1.15, -0.4, 0];
+      } else if (proceduralState === 'Action') {
+        const pulse = Math.sin(elapsed * 3.2);
+        t.Hips[1] = -0.22;
+        t.Spine2[1] = 0.18;
+        t.Spine2[0] = 0.06;
+        t.LeftUpLeg = [-0.18, 0.15, 0.08];
+        t.LeftLeg = [0.28, 0, 0];
+        t.RightUpLeg = [0.22, -0.15, -0.08];
+        t.RightLeg = [0.25, 0, 0];
+
+        t.LeftArm = [-0.55 + pulse * 0.05, 0.25, -relaxRad + 0.22];
+        t.LeftForeArm = [-1.15, 0.2, 0];
+        t.RightArm = [-0.35 - pulse * 0.05, -0.35, relaxRad - 0.28];
+        t.RightForeArm = [-1.35, -0.3, 0];
+      }
+
+      return t;
+    }
+
+    // -------------------------------------------------------------------------
+    // Frame Update: Built-in Procedural Rig
+    // -------------------------------------------------------------------------
+    function updateProceduralRig(delta, elapsed) {
+      const targetPose = computeTargetPose(elapsed, false);
+      const damp = 1 - Math.exp(-12 * delta);
+
+      Object.keys(targetPose).forEach((jointName) => {
+        const joint = procJoints[jointName];
+        if (!joint) return;
+        const [tx, ty, tz] = targetPose[jointName];
+        joint.rotation.x = THREE.MathUtils.lerp(joint.rotation.x, tx, damp);
+        joint.rotation.y = THREE.MathUtils.lerp(joint.rotation.y, ty, damp);
+        joint.rotation.z = THREE.MathUtils.lerp(joint.rotation.z, tz, damp);
+      });
+
+      // Vertical bounce for Walk / Run
+      let targetHipY = 0.96;
+      if (proceduralState === 'Walk') targetHipY = 0.96 + Math.abs(Math.cos(elapsed * 4.6)) * 0.025;
+      if (proceduralState === 'Run') targetHipY = 0.94 + Math.abs(Math.cos(elapsed * 8.4)) * 0.055;
+      procJoints.Hips.position.y = THREE.MathUtils.lerp(procJoints.Hips.position.y, targetHipY, damp);
+
+      // Cursor look-at tracking
+      if (trackingEnabled) {
+        const yaw = smoothedPointerNDC.x * 0.65 * trackingStrength;
+        const pitch = -smoothedPointerNDC.y * 0.42 * trackingStrength;
+        procJoints.Spine2.rotation.y += yaw * 0.25;
+        procJoints.Spine2.rotation.x += pitch * 0.2;
+        procJoints.Neck.rotation.y += yaw * 0.3;
+        procJoints.Neck.rotation.x += pitch * 0.25;
+        procJoints.Head.rotation.y += yaw * 0.55;
+        procJoints.Head.rotation.x += pitch * 0.55;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Frame Update: Custom GLB Rig
+    // -------------------------------------------------------------------------
+    function updateCustomGlbRig(delta, elapsed) {
+      if (!glbModel) return;
+
+      const usingEmbeddedClip = Boolean(activeGlbAction);
+
+      if (usingEmbeddedClip && glbMixer) {
+        glbMixer.update(delta);
+      } else {
+        // Reset cleanly to original bind pose before applying calibrated procedural pose
+        bindQuaternions.forEach((bindQuat, bone) => {
+          bone.quaternion.copy(bindQuat);
+        });
+
+        const targetPose = computeTargetPose(elapsed, true);
+        const damp = 1 - Math.exp(-12 * delta);
+
+        Object.keys(targetPose).forEach((boneKey) => {
+          const bone = semanticBones[boneKey];
+          if (!bone) return;
+          if (!currentPoseOffsets[boneKey]) currentPoseOffsets[boneKey] = [0, 0, 0];
+          const cur = currentPoseOffsets[boneKey];
+          const tgt = targetPose[boneKey];
+          cur[0] = THREE.MathUtils.lerp(cur[0], tgt[0], damp);
+          cur[1] = THREE.MathUtils.lerp(cur[1], tgt[1], damp);
+          cur[2] = THREE.MathUtils.lerp(cur[2], tgt[2], damp);
+
+          if (Math.abs(cur[0]) > 1e-4 || Math.abs(cur[1]) > 1e-4 || Math.abs(cur[2]) > 1e-4) {
+            applyWorldSpaceBoneOffset(bone, cur[0], cur[1], cur[2], 1.0);
+          }
+        });
+
+        // Dedicated world-space Wave solver for custom GLB rigs:
+        // Aims RightArm outward to the right (-X) and slightly up/forward,
+        // bends RightForeArm cleanly upward (+Y) beside the head, and rolls the palm forward (+Z).
+        if (
+          proceduralState === 'Wave' &&
+          semanticBones.RightArm &&
+          semanticBones.RightForeArm &&
+          semanticBones.RightHand
+        ) {
+          const waveSwing = Math.sin(elapsed * 4.2);
+          // 1. Upper arm angled out to character's right (-X), slightly up (+Y) and forward (+Z)
+          aimBoneAxisWorld(
+            semanticBones.RightArm,
+            semanticBones.RightForeArm,
+            new THREE.Vector3(-0.92, 0.24, 0.28),
+            0
+          );
+          // 2. Forearm bent upward (+Y), waving smoothly side-to-side, with +90deg twist so palm faces front (+Z)
+          aimBoneAxisWorld(
+            semanticBones.RightForeArm,
+            semanticBones.RightHand,
+            new THREE.Vector3(-0.22 + waveSwing * 0.28, 0.94, 0.22),
+            Math.PI * 0.48
+          );
+          // 3. Subtle wrist pitch/wave follow-through keeping palm open to the camera (+Z)
+          applyWorldSpaceBoneOffset(
+            semanticBones.RightHand,
+            0.06,
+            0.12,
+            waveSwing * 0.22,
+            1.0
+          );
+        }
+      }
+
+      glbModel.updateMatrixWorld(true);
+
+      // Full-range responsive cursor tracking layered on top of either procedural or embedded clips
+      if (trackingEnabled) {
+        const yaw = smoothedPointerNDC.x * 0.72 * trackingStrength;
+        const pitch = -smoothedPointerNDC.y * 0.45 * trackingStrength;
+
+        if (semanticBones.Spine2) {
+          applyWorldSpaceBoneOffset(semanticBones.Spine2, pitch * 0.22, yaw * 0.25, 0, 1.0);
+        }
+        if (semanticBones.Neck) {
+          applyWorldSpaceBoneOffset(semanticBones.Neck, pitch * 0.28, yaw * 0.30, 0, 1.0);
+        }
+        if (semanticBones.Head) {
+          applyWorldSpaceBoneOffset(semanticBones.Head, pitch * 0.55, yaw * 0.55, 0, 1.0);
+        }
+        glbModel.updateMatrixWorld(true);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // Load Custom .GLB Model
+    // -------------------------------------------------------------------------
+    const gltfLoader = new GLTFLoader();
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    function loadGlbFile(file) {
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      showToast(`Loading ${file.name}...`);
+
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          URL.revokeObjectURL(url);
+
+          if (glbModel) {
+            scene.remove(glbModel);
+          }
+
+          glbModel = gltf.scene;
+
+          // Update matrices & skinned mesh bounds accurately before normalizing scale
+          glbModel.updateMatrixWorld(true);
+          const box = new THREE.Box3();
+          glbModel.traverse((child) => {
+            if (child.isSkinnedMesh && typeof child.computeBoundingBox === 'function') {
+              child.computeBoundingBox();
+              if (child.boundingBox && !child.boundingBox.isEmpty()) {
+                const meshBox = child.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                box.union(meshBox);
+              }
+            } else if (child.isMesh && child.geometry) {
+              child.geometry.computeBoundingBox();
+              if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
+                const meshBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+                box.union(meshBox);
+              }
+            }
+          });
+
+          const allBones = mapGlbBones(glbModel);
+
+          // Fallback to bone hierarchy height if skinned bounds are degenerate
+          let height = !box.isEmpty() ? box.getSize(new THREE.Vector3()).y : 0;
+          if ((!isFinite(height) || height < 0.001) && allBones.length > 0) {
+            const boneBox = new THREE.Box3();
+            const tmpPos = new THREE.Vector3();
+            allBones.forEach((b) => {
+              b.getWorldPosition(tmpPos);
+              boneBox.expandByPoint(tmpPos);
+            });
+            height = boneBox.getSize(new THREE.Vector3()).y * 1.12;
+          }
+
+          const targetHeight = 1.82;
+          const scale = height > 0.001 ? targetHeight / height : 1.0;
+          glbModel.scale.setScalar(scale);
+
+          // Recompute grounded bounds after scaling so feet rest at y = 0 and X/Z are centered
+          glbModel.updateMatrixWorld(true);
+          const scaledBox = new THREE.Box3();
+          glbModel.traverse((child) => {
+            if (child.isSkinnedMesh && typeof child.computeBoundingBox === 'function') {
+              child.computeBoundingBox();
+              if (child.boundingBox && !child.boundingBox.isEmpty()) {
+                scaledBox.union(child.boundingBox.clone().applyMatrix4(child.matrixWorld));
+              }
+            } else if (child.isMesh && child.geometry) {
+              child.geometry.computeBoundingBox();
+              if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
+                scaledBox.union(child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld));
+              }
+            }
+          });
+
+          if (!scaledBox.isEmpty()) {
+            const center = scaledBox.getCenter(new THREE.Vector3());
+            glbModel.position.set(-center.x, -scaledBox.min.y, -center.z);
+          } else {
+            glbModel.position.set(0, 0, 0);
+          }
+
+          let triCount = 0;
+          glbModel.traverse((child) => {
+            if (child.isMesh) {
+              child.frustumCulled = false;
+              const geo = child.geometry;
+              if (geo) {
+                triCount += geo.index ? geo.index.count / 3 : geo.attributes.position.count / 3;
+              }
+            }
+          });
+
+          autoCalibrateBindPose();
+          setCameraPreset('full');
+
+          // Switch active mode to GLB
+          mode = 'glb';
+          procRoot.visible = false;
+          scene.add(glbModel);
+
+          // Setup animation mixer & clip buttons
+          glbActions.clear();
+          activeGlbAction = null;
+          const clipsBar = document.getElementById('glb-clips-bar');
+          const clipsList = document.getElementById('glb-clips-list');
+          clipsList.innerHTML = '';
+
+          if (gltf.animations && gltf.animations.length > 0) {
+            glbMixer = new THREE.AnimationMixer(glbModel);
+            clipsBar.classList.remove('hidden');
+
+            const noneBtn = document.createElement('button');
+            noneBtn.textContent = 'None (Procedural)';
+            noneBtn.className = 'glb-clip-btn pill-active px-3 py-1 rounded-full text-[11px] whitespace-nowrap transition cursor-pointer';
+            noneBtn.onclick = () => selectGlbClip(null, noneBtn);
+            clipsList.appendChild(noneBtn);
+
+            gltf.animations.forEach((clip) => {
+              const action = glbMixer.clipAction(clip);
+              glbActions.set(clip.name, action);
+              const btn = document.createElement('button');
+              btn.textContent = clip.name;
+              btn.className = 'glb-clip-btn px-3 py-1 rounded-full text-[11px] text-zinc-300 hover:text-white whitespace-nowrap transition cursor-pointer';
+              btn.onclick = () => selectGlbClip(clip.name, btn);
+              clipsList.appendChild(btn);
+            });
+          } else {
+            glbMixer = null;
+            clipsBar.classList.add('hidden');
+          }
+
+          // Update Rig Telemetry UI
+          document.getElementById('reset-rig-btn').classList.remove('hidden');
+          document.getElementById('rig-mode-badge').textContent = 'CUSTOM GLB';
+          document.getElementById('stat-bones').textContent = `${allBones.length} Bones`;
+          document.getElementById('stat-tris').textContent = `${(triCount / 1000).toFixed(1)}k`;
+          document.getElementById('arm-relax-control').classList.toggle('hidden', !isTPoseRig);
+
+          const mappedKeys = Object.keys(semanticBones);
+          document.getElementById('bone-list').textContent =
+            mappedKeys.length > 0 ? mappedKeys.join(' • ') : allBones.map((b) => b.name).join(' • ');
+
+          showToast(`Loaded ${file.name} (${allBones.length} bones)`);
+        },
+        undefined,
+        (err) => {
+          URL.revokeObjectURL(url);
+          console.error(err);
+          showToast('Failed to parse .glb file');
+        }
+      );
+    }
+
+    function selectGlbClip(clipName, clickedBtn) {
+      document.querySelectorAll('.glb-clip-btn').forEach((b) => {
+        b.classList.remove('pill-active');
+        b.classList.add('text-zinc-300');
+      });
+      if (clickedBtn) {
+        clickedBtn.classList.add('pill-active');
+        clickedBtn.classList.remove('text-zinc-300');
+      }
+
+      if (!clipName || !glbActions.has(clipName)) {
+        if (activeGlbAction) {
+          activeGlbAction.fadeOut(0.25);
+          activeGlbAction = null;
+        }
+        return;
+      }
+
+      const nextAction = glbActions.get(clipName);
+      if (nextAction === activeGlbAction) return;
+      nextAction.reset().setEffectiveTimeScale(1).setEffectiveWeight(1).play();
+      if (activeGlbAction) {
+        activeGlbAction.crossFadeTo(nextAction, 0.3, true);
+      }
+      activeGlbAction = nextAction;
+    }
+
+    function switchToBuiltInRig() {
+      mode = 'procedural';
+      if (glbModel) scene.remove(glbModel);
+      procRoot.visible = true;
+      document.getElementById('glb-clips-bar').classList.add('hidden');
+      document.getElementById('reset-rig-btn').classList.add('hidden');
+      document.getElementById('arm-relax-control').classList.add('hidden');
+      document.getElementById('rig-mode-badge').textContent = 'BUILT-IN RIG';
+      document.getElementById('stat-bones').textContent = '18 Joints';
+      document.getElementById('stat-tris').textContent = '4.2k';
+      document.getElementById('bone-list').textContent = 'Hips → Spine → Spine2 → Neck → Head';
+      showToast('Switched to built-in rig');
+    }
+
+    // -------------------------------------------------------------------------
+    // UI & Interaction Event Listeners
+    // -------------------------------------------------------------------------
+    function setPose(poseName) {
+      proceduralState = poseName;
+      document.querySelectorAll('.pose-btn').forEach((btn) => {
+        const active = btn.dataset.pose === poseName;
+        btn.classList.toggle('pill-active', active);
+        btn.classList.toggle('text-zinc-300', !active);
+      });
+      // If a GLB clip was playing, switch to procedural pose mode so the user sees the pose immediately
+      if (mode === 'glb' && activeGlbAction) {
+        const noneBtn = document.querySelector('.glb-clip-btn');
+        selectGlbClip(null, noneBtn);
+      }
+    }
+
+    document.querySelectorAll('.pose-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setPose(btn.dataset.pose));
+    });
+
+    function setCameraPreset(presetKey) {
+      const preset = cameraPresets[presetKey];
+      if (!preset) return;
+      activeCamPreset = presetKey;
+      desiredCamPos.copy(preset.pos);
+      desiredCamTarget.copy(preset.target);
+      targetZoomDistance = preset.pos.distanceTo(preset.target);
+      isTransitioningCamera = true;
+
+      document.querySelectorAll('.cam-btn').forEach((btn) => {
+        const active = btn.dataset.cam === presetKey;
+        btn.classList.toggle('pill-active', active);
+        btn.classList.toggle('text-zinc-300', !active);
+      });
+    }
+
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => setCameraPreset(btn.dataset.cam));
+    });
+
+    // Top section tabs
+    document.querySelectorAll('.section-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sec = btn.dataset.section;
+        document.querySelectorAll('.section-btn').forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('pill-active', active);
+          b.classList.toggle('text-zinc-300', !active);
+        });
+        document.querySelectorAll('.section-panel').forEach((p) => {
+          p.classList.toggle('hidden', p.id !== `panel-${sec}`);
+        });
+        if (sec === 'work') setCameraPreset('upper');
+        else if (sec === 'rig') setCameraPreset('closeup');
+        else setCameraPreset('full');
+      });
+    });
+
+    // Tracking & Arm Relax Controls
+    const toggleTrackingBtn = document.getElementById('toggle-tracking-btn');
+    toggleTrackingBtn.addEventListener('click', () => {
+      trackingEnabled = !trackingEnabled;
+      toggleTrackingBtn.textContent = trackingEnabled ? 'ON' : 'OFF';
+      toggleTrackingBtn.className = trackingEnabled
+        ? 'px-2.5 py-1 rounded-full text-[11px] font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 cursor-pointer'
+        : 'px-2.5 py-1 rounded-full text-[11px] font-mono bg-zinc-700/40 text-zinc-400 border border-white/10 cursor-pointer';
+    });
+
+    const trackingSlider = document.getElementById('tracking-strength-slider');
+    const trackingVal = document.getElementById('tracking-strength-val');
+    trackingSlider.addEventListener('input', (e) => {
+      const val = Number(e.target.value);
+      trackingStrength = val / 100;
+      trackingVal.textContent = `${val}%`;
+    });
+
+    const armRelaxSlider = document.getElementById('arm-relax-slider');
+    const armRelaxVal = document.getElementById('arm-relax-val');
+    armRelaxSlider.addEventListener('input', (e) => {
+      armRelaxAngleDeg = Number(e.target.value);
+      armRelaxVal.textContent = `${armRelaxAngleDeg}°`;
+    });
+
+    // File input & Drag-and-Drop
+    const fileInput = document.getElementById('glb-file-input');
+    document.getElementById('load-glb-btn').addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files[0]) loadGlbFile(e.target.files[0]);
+    });
+    document.getElementById('reset-rig-btn').addEventListener('click', switchToBuiltInRig);
+
+    const dropOverlay = document.getElementById('drop-overlay');
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.remove('opacity-0');
+      dropOverlay.classList.add('opacity-100');
+    });
+    window.addEventListener('dragleave', (e) => {
+      if (e.relatedTarget === null) {
+        dropOverlay.classList.add('opacity-0');
+        dropOverlay.classList.remove('opacity-100');
+      }
+    });
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.add('opacity-0');
+      dropOverlay.classList.remove('opacity-100');
+      if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+        loadGlbFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Pointer tracking (mouse & touch)
+    window.addEventListener('pointermove', (e) => {
+      pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    });
+
+    // Wheel zoom
+    window.addEventListener(
+      'wheel',
+      (e) => {
+        isTransitioningCamera = false;
+        targetZoomDistance = THREE.MathUtils.clamp(
+          targetZoomDistance + e.deltaY * 0.0022,
+          controls.minDistance,
+          controls.maxDistance
+        );
+      },
+      { passive: true }
+    );
+
+    controls.addEventListener('start', () => {
+      isTransitioningCamera = false;
+      targetZoomDistance = camera.position.distanceTo(controls.target);
+    });
+
+    // Raycast click on character to cycle poses
+    const raycaster = new THREE.Raycaster();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return; // Ignore orbit drags
+
+      const ndc = new THREE.Vector2(
+        (e.clientX / window.innerWidth) * 2 - 1,
+        -(e.clientY / window.innerHeight) * 2 + 1
+      );
+      raycaster.setFromCamera(ndc, camera);
+      const targetObj = mode === 'glb' && glbModel ? glbModel : procRoot;
+      const hits = raycaster.intersectObject(targetObj, true);
+      if (hits.length > 0) {
+        const nextIdx = (POSES.indexOf(proceduralState) + 1) % POSES.length;
+        setPose(POSES[nextIdx]);
+      }
+    });
+
+    // Responsive resize
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // -------------------------------------------------------------------------
+    // Main Animation Loop
+    // -------------------------------------------------------------------------
+    const clock = new THREE.Clock();
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      const delta = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      // Smooth pointer coordinates for fluid head/spine look-at
+      const pointerDamp = 1 - Math.exp(-14 * delta);
+      smoothedPointerNDC.lerp(pointerNDC, pointerDamp);
+
+      if (mode === 'procedural') {
+        updateProceduralRig(delta, elapsed);
+      } else {
+        updateCustomGlbRig(delta, elapsed);
+      }
+
+      // Smooth camera preset / wheel zoom interpolation
+      if (isTransitioningCamera) {
+        const camDamp = 1 - Math.exp(-6 * delta);
+        camera.position.lerp(desiredCamPos, camDamp);
+        controls.target.lerp(desiredCamTarget, camDamp);
+        if (camera.position.distanceTo(desiredCamPos) < 0.01) {
+          isTransitioningCamera = false;
+        }
+      } else {
+        const offset = camera.position.clone().sub(controls.target);
+        const curDist = offset.length();
+        if (curDist > 0.001) {
+          const nextDist = THREE.MathUtils.lerp(curDist, targetZoomDistance, 1 - Math.exp(-10 * delta));
+          offset.setLength(nextDist);
+          camera.position.copy(controls.target).add(offset);
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    window.onload = () => {
+      animate();
+    };
+  </script>
+</body>
+</html>

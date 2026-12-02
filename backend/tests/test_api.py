@@ -6,6 +6,21 @@ from app.retrieval import RetrievedChunk
 client = TestClient(main.app)
 
 
+def test_chat_preflight_allows_localhost_and_loopback_origins() -> None:
+    for origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+        response = client.options(
+            "/chat",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "content-type",
+            },
+        )
+
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == origin
+
+
 def test_unknown_personal_question_uses_llm_but_marks_missing_evidence(
     monkeypatch,
 ) -> None:

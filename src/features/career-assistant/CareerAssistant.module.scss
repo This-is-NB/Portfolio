@@ -138,6 +138,7 @@
 
 .message {
   max-width: 91%;
+  min-width: 0;
   padding: 11px 12px;
   border: 1px solid #ffffff17;
   border-radius: 13px;
@@ -149,6 +150,67 @@
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+}
+
+.markdown {
+  color: #f3f2ea;
+  font-size: 12px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+
+  > :first-child {
+    margin-top: 0;
+  }
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+
+  p {
+    margin: 0 0 0.6em;
+  }
+
+  ul,
+  ol {
+    margin: 0.45em 0;
+    padding-left: 1.35em;
+  }
+
+  li + li {
+    margin-top: 0.25em;
+  }
+
+  strong {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  a {
+    color: #d3ef70;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  code {
+    padding: 0.1em 0.3em;
+    border-radius: 4px;
+    background: #0f1d2e;
+    font-family: var(--mono, "DM Mono", monospace);
+    font-size: 0.92em;
+  }
+
+  pre {
+    overflow-x: auto;
+    padding: 9px;
+    border-radius: 7px;
+    background: #0f1d2e;
+    white-space: pre;
+
+    code {
+      padding: 0;
+      background: transparent;
+    }
   }
 }
 
