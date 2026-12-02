@@ -1,8 +1,15 @@
 .section {
+  position: relative;
+  isolation: isolate;
   perspective: 1000px;
+  min-height: 760px;
+  align-content: start;
 }
 
 .intro {
+  position: relative;
+  z-index: 1;
+
   h2 span {
     display: inline-block;
     background: linear-gradient(110deg, #a9a0ac, #f3d9df);
@@ -29,6 +36,8 @@
 }
 
 .details {
+  position: relative;
+  z-index: 1;
   transform-style: preserve-3d;
 }
 
@@ -36,58 +45,40 @@
   margin-right: 20px;
 }
 
-.skillCarousel {
-  --dc-height: 390px;
-  margin: 4px 0 20px;
-}
+.skillBackdrop {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
 
-.skillCard {
-  display: flex;
-  width: 100%;
-  height: 100%;
-  flex-direction: column;
-  justify-content: center;
-  padding: 28px;
-  background:
-    radial-gradient(ellipse at 92% 10%, #a34a5a32, transparent 48%),
-    linear-gradient(145deg, #261923, #151116 76%);
-}
-
-.skillCardMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-  color: #b7aab5;
-  font: 9px var(--mono);
-  letter-spacing: .12em;
-
-  span:first-child {
-    color: var(--lime);
-    font-size: 12px;
+  &::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background:
+      linear-gradient(90deg, #100b10a8 0%, #100b1070 34%, #100b1020 70%, #100b1030 100%),
+      linear-gradient(0deg, #100b1066 0%, transparent 35%, #100b104d 100%);
+    content: "";
   }
 }
 
-.skillCard h3 {
-  margin: 0 0 18px;
-  color: #f3edf1;
-  font: 600 clamp(18px, 2vw, 23px)/1.2 var(--display);
-  letter-spacing: -.025em;
+.skillWall {
+  --dw-height: 100%;
+  position: absolute;
+  inset: 0;
+  opacity: 0.58;
 }
 
-.skillChips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.skill {
-  display: inline-flex;
-  padding: 7px 9px;
-  border: 1px solid #ffffff2b;
-  color: #e0d8df;
-  background: #ffffff08;
-  font: 10px var(--mono);
+.skillBackdropLabel {
+  position: absolute;
+  z-index: 2;
+  right: 4%;
+  bottom: 28px;
+  margin: 0;
+  color: #d3c4d0;
+  font-size: 9px;
+  text-shadow: 0 1px 12px #100b10;
 }
 
 .earlierEducation {
@@ -110,31 +101,16 @@
 }
 
 @media (max-width: 680px) {
-  .skillCarousel {
-    --dc-height: 360px;
-    margin-inline: -2px;
+  .section {
+    min-height: 0;
   }
 
-  .skillCard {
-    padding: 22px;
+  .skillWall {
+    opacity: 0.44;
   }
 
-  .skillCardMeta {
-    margin-bottom: 14px;
-    font-size: 8px;
-  }
-
-  .skillCard h3 {
-    margin-bottom: 14px;
-    font-size: 18px;
-  }
-
-  .skillChips {
-    gap: 6px;
-  }
-
-  .skill {
-    padding: 6px 7px;
-    font-size: 9px;
+  .skillBackdropLabel {
+    right: 20px;
+    bottom: 22px;
   }
 }

@@ -1,5 +1,5 @@
 import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
-import DepthCarousel from "../../components/DepthCarousel";
+import SkillDriftWall from "../../components/SkillDriftWall";
 import Styles from "./AboutSection.module.scss";
 
 const skillGroups = [
@@ -37,6 +37,10 @@ const skillGroups = [
   },
 ];
 
+const skills = skillGroups.flatMap((group) =>
+  group.skills.map((name) => ({ name, category: group.name })),
+);
+
 export default function AboutSection() {
   return (
     <section
@@ -44,6 +48,22 @@ export default function AboutSection() {
       id="about"
       aria-labelledby="about-title"
     >
+      <div className={Styles.skillBackdrop}>
+        <SkillDriftWall
+          items={skills}
+          columns={5}
+          tilt={14}
+          turn={-8}
+          fade={0.18}
+          dim={0.94}
+          parallax={0.55}
+          depth={90}
+          className={Styles.skillWall}
+        />
+        <p className={`eyebrow detail-label ${Styles.skillBackdropLabel}`}>
+          WHAT I WORK WITH · {skills.length} SKILLS
+        </p>
+      </div>
       <div className={`about-intro ${Styles.intro}`} data-reveal>
         <p className="eyebrow section-kicker"><span>03</span> A LITTLE ABOUT ME</p>
         <h2 id="about-title">Curious by nature.<br /><span>Engineer by craft.</span></h2>
@@ -70,36 +90,6 @@ export default function AboutSection() {
         </a>
       </div>
       <div className={`about-details ${Styles.details}`} data-reveal>
-        <div className="skills-block">
-          <p className="eyebrow detail-label">WHAT I WORK WITH</p>
-          <DepthCarousel
-            className={Styles.skillCarousel}
-            items={skillGroups.map((group, index) => ({
-              label: group.name,
-              content: (
-                <div className={Styles.skillCard}>
-                  <div className={Styles.skillCardMeta}>
-                    <span>{String(index + 1).padStart(2, "0")}</span>
-                    <span>{group.skills.length} SKILLS</span>
-                  </div>
-                  <h3>{group.name}</h3>
-                  <div className={Styles.skillChips}>
-                    {group.skills.map((skill) => (
-                      <span className={Styles.skill} key={skill}>{skill}</span>
-                    ))}
-                  </div>
-                </div>
-              ),
-            }))}
-            cardWidth={440}
-            cardHeight={350}
-            depth={110}
-            spread={30}
-            tilt={12}
-            visibleCards={3}
-            ariaLabel="Skills by category"
-          />
-        </div>
         <div className="education-block">
           <p className="eyebrow detail-label">EDUCATION</p>
           <div className="education-item">
