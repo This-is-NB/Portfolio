@@ -377,7 +377,7 @@ export default function SkillDriftWall({
       <ul className="sr-only" aria-label="Skills and categories">
         {items.map((item) => (
           <li key={`${item.category}-${item.name}`}>
-            {item.name} — {item.category}
+            {item.name}: {item.category}
           </li>
         ))}
       </ul>

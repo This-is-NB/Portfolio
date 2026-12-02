@@ -98,7 +98,7 @@ Naman automated operational workflows with custom Python scripts. The source rep
 
 ## AI and agentic engineering
 
-### Project: AIReady — Repository Intelligence and Developer Context
+### Project: AIReady: Repository Intelligence and Developer Context
 
 AIReady is a company engineering initiative: a production Python CLI and MCP-oriented repository-intelligence platform for coding agents. It addresses a practical limitation of general coding agents: before changing an unfamiliar, large or polyglot repository, an agent can spend many context tokens and tool calls rediscovering the directory structure, technology stack, conventions, architecture, and relevant code. AIReady prepares repository-specific knowledge so the agent can spend more of its budget on the requested engineering task.
 
@@ -119,7 +119,7 @@ The evaluation reports two different kinds of evidence that must not be conflate
 
 The offline figures measure context size, not end-to-end agent savings. The 48%/43% figures are the reported agent-run results. Do not add these percentages together or describe either benchmark as a universal guarantee. This work demonstrates context engineering, code intelligence, token budgeting, MCP integration, and evaluation of agent behavior rather than prompt writing alone.
 
-### Project: ScrumWithAI — GenAI Sprint Planning
+### Project: ScrumWithAI: GenAI Sprint Planning
 
 ScrumWithAI is an enterprise GenAI sprint-planning and Jira workflow initiative. Its goal is to help a team turn project requirements and Jira epics/stories into actionable sprint work grounded in that project's context, rather than receiving generic suggestions from an LLM. Retrieval supplies relevant project artifacts to generation; the generated result is still subject to validation and human review.
 

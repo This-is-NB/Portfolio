@@ -5,7 +5,7 @@ import Styles from "./ExperienceSection.module.scss";
 
 const roles = [
   {
-    period: "JAN 2026 — NOW",
+    period: "JAN 2026 - NOW",
     role: "Software Development Engineer II",
     company: "JPMorgan Chase & Co.",
     location: "Bengaluru, India",
@@ -20,7 +20,7 @@ const roles = [
     markers: ["12+ modules", "6+ workflows", "5+ integrations"],
   },
   {
-    period: "JUN 2023 — DEC 2025",
+    period: "JUN 2023 - DEC 2025",
     role: "Software Development Engineer I",
     company: "JPMorgan Chase & Co.",
     location: "Bengaluru, India",
@@ -34,7 +34,7 @@ const roles = [
     markers: ["15–16 hrs → 2–3 min", "95% efficiency gain"],
   },
   {
-    period: "JAN 2023 — JUN 2023",
+    period: "JAN 2023 - JUN 2023",
     role: "Software Development Engineer Intern",
     company: "JPMorgan Chase & Co.",
     location: "Bengaluru, India",
@@ -47,7 +47,7 @@ const roles = [
     markers: ["Full stack", "Enterprise engineering"],
   },
   {
-    period: "JUN 2022 — DEC 2022",
+    period: "JUN 2022 - DEC 2022",
     role: "Computer Vision & NLP Junior Data Scientist Intern",
     company: "ProductizeTech",
     location: "Mumbai, India",
@@ -60,7 +60,7 @@ const roles = [
     markers: ["Computer vision", "NLP", "Applied ML"],
   },
   {
-    period: "MAY 2021 — AUG 2021",
+    period: "MAY 2021 - AUG 2021",
     role: "Summer Intern",
     company: "LinuxWorld Informatics Pvt. Ltd.",
     location: "Jaipur, India",

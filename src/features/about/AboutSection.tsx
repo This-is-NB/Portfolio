@@ -70,7 +70,7 @@ export default function AboutSection() {
         <p>
           I’m a software engineer in Bengaluru with 3+ years of experience building
           enterprise full-stack systems. I enjoy taking messy, time-consuming
-          problems and turning them into clear, maintainable software—from
+          problems and turning them into clear, maintainable software, from
           workflow platforms and backend performance to useful developer tools.
         </p>
         <p>
