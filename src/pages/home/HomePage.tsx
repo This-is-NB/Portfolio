@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useRef } from "react";
 import LetterGlitch from "../../components/LetterGlitch";
+import GlowCursor from "../../components/GlowCursor";
 import ScorpionCursor from "../../components/ScorpionCursor";
 import SiteHeader from "../../features/navigation/SiteHeader";
 import HeroSection from "../../features/hero/HeroSection";
@@ -80,6 +81,24 @@ export default function HomePage() {
         />
       </div>
       <div className={Styles.content}>
+        <GlowCursor
+          color="var(--lime)"
+          intensity={0.8}
+          trailWidth={3}
+          linger={1.4}
+          glow={0.7}
+          clickBurst
+          quality="medium"
+          theme="dark"
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 10,
+            width: "100vw",
+            height: "100vh",
+            pointerEvents: "none",
+          }}
+        />
         <ScorpionCursor />
         <SiteHeader />
         <main id="top">
