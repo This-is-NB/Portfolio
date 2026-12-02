@@ -2,6 +2,10 @@
 
 A single-page portfolio built with React, TypeScript, Vite, Sass CSS Modules, GSAP, Tailwind CSS, and React Three Fiber.
 
+## License
+
+This project is proprietary and all rights are reserved. You may view the public repository, but that does not grant permission to copy, modify, or redistribute its original code or content. See [`LICENSE`](./LICENSE). Third-party materials remain subject to their own licenses.
+
 ## Structure
 
 ```text
