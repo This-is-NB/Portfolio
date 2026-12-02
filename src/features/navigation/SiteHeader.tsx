@@ -18,7 +18,11 @@ export default function SiteHeader() {
   return (
     <header className={`site-header ${Styles.header}`}>
       <a className="brand" href="#top" aria-label="Naman Bansal, home">
-        <span className="brand-mark">nb<span>.</span></span>
+        <img
+          className={Styles.brandAvatar}
+          src={`${import.meta.env.BASE_URL}naman-avatar.png`}
+          alt=""
+        />
         <span className="brand-caption">SOFTWARE<br />ENGINEER</span>
       </a>
       <button
