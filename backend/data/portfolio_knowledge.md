@@ -1,6 +1,6 @@
 # Public Portfolio Knowledge
 
-Reviewed career and project knowledge for Naman's public portfolio assistant. This source includes the public contact and resume details listed below. It excludes compensation, private job-search information, credentials, and unapproved confidential implementation specifics. Keep the raw career master document out of the retrieval index.
+Reviewed career and project knowledge for Naman's public portfolio assistant. This source includes the public email, profiles, and resume details listed below. It excludes phone numbers, compensation, private job-search information, credentials, and unapproved confidential implementation specifics. Keep the raw career master document out of the retrieval index.
 
 ## Contact and public profiles
 
@@ -9,13 +9,12 @@ Reviewed career and project knowledge for Naman's public portfolio assistant. Th
 Public contact information shown on Naman's portfolio:
 
 - Email: namanbansal7274@gmail.com
-- Phone: +91 76579 72048
 - LinkedIn: https://www.linkedin.com/in/namanbansa1
 - GitHub: https://github.com/This-is-NB
 - Portfolio: https://this-is-nb.github.io/Portfolio/
 - Resume: https://this-is-nb.github.io/Portfolio/resume.pdf
 
-Share these public details when visitors ask how to contact Naman, for his profiles, or for his resume. Do not infer other contact details or provide private information.
+Share the public email when visitors ask how to contact Naman, and share the listed profiles or resume when requested. Do not provide phone numbers or infer other contact details.
 
 ## Experience timeline and calculations
 
@@ -115,10 +114,10 @@ An MCP-facing interface makes repository intelligence consumable by coding-agent
 
 The evaluation reports two different kinds of evidence that must not be conflated:
 
-- **Large-repository agent runs:** 28% lower work-token usage and 23% fewer tool calls. The notes also report approximately 14% lower fixed context, around 15.8K tokens per run.
+- **Large-repository agent runs:** 48% lower work-token usage and 43% fewer tool calls, as reported in the resume.
 - **Offline context-size benchmarks:** standing context decreased from 7,390 to 508 tokens (reported as 93.1% lower); retrieval context decreased from 19,073 to 5,835 tokens (reported as 69.4% lower).
 
-The offline figures measure context size, not end-to-end agent savings. The 28%/23% figures are the reported agent-run results. Do not add these percentages together or describe either benchmark as a universal guarantee. This work demonstrates context engineering, code intelligence, token budgeting, MCP integration, and evaluation of agent behavior rather than prompt writing alone.
+The offline figures measure context size, not end-to-end agent savings. The 48%/43% figures are the reported agent-run results. Do not add these percentages together or describe either benchmark as a universal guarantee. This work demonstrates context engineering, code intelligence, token budgeting, MCP integration, and evaluation of agent behavior rather than prompt writing alone.
 
 ### Project: ScrumWithAI — GenAI Sprint Planning
 
@@ -247,6 +246,8 @@ Treat this as a documented skills inventory, not evidence that every item was us
 Evidence for senior software engineering includes technical leadership on DART-SEZ; defining modular boundaries and workflow architecture; implementing across Java/Spring Boot and React/TypeScript; integrating enterprise services; maintaining audit and schema-evolution patterns; and delivering through test/build/deploy pipelines. Additional evidence includes reducing a long-running data path from hours to minutes, automating operational tasks with a reported efficiency improvement, and building internal AI tools that address developer workflow problems.
 
 Evidence relevant to forward-deployed engineering includes understanding a domain workflow, turning requirements into configurable product behavior, integrating with existing enterprise systems, adapting role-specific interfaces to how teams work, and supporting delivery in complex environments. AIReady and ScrumWithAI further demonstrate connecting AI capabilities to real repositories or project artifacts, integrating them into existing developer workflows, and putting evaluation or approval controls around their outputs.
+
+Naman is open to Full-Stack Engineer, Frontend Engineer, and Forward Deployed Engineer (FDE) roles. For compensation or CTC discussions, contact him through the public email listed under Contact and public profiles. No compensation expectations are documented.
 
 The source does not claim that Naman previously held the formal title Forward Deployed Engineer. Describe these as relevant evidence and transferable skills, not as prior employment in that exact role. For seniority questions, explain the demonstrated scope and progression rather than inferring a level solely from years of experience.
 

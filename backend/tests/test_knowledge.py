@@ -52,7 +52,22 @@ def test_public_contact_and_resume_are_in_the_retrievable_knowledge() -> None:
     )
 
     assert "namanbansal7274@gmail.com" in contact_chunk.content
-    assert "+91 76579 72048" in contact_chunk.content
+    assert "76579 72048" not in contact_chunk.content
     assert "https://www.linkedin.com/in/namanbansa1" in contact_chunk.content
     assert "https://github.com/This-is-NB" in contact_chunk.content
     assert "https://this-is-nb.github.io/Portfolio/resume.pdf" in contact_chunk.content
+
+
+def test_role_fit_includes_current_role_preferences() -> None:
+    knowledge_file = (
+        Path(__file__).resolve().parents[1] / "data" / "portfolio_knowledge.md"
+    )
+
+    chunks = load_knowledge(knowledge_file)
+    role_fit_chunk = next(
+        chunk for chunk in chunks if chunk.section == "Role-fit evidence"
+    )
+
+    assert "Full-Stack Engineer" in role_fit_chunk.content
+    assert "Frontend Engineer" in role_fit_chunk.content
+    assert "Forward Deployed Engineer (FDE)" in role_fit_chunk.content

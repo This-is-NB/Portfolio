@@ -1,9 +1,15 @@
 from fastapi.testclient import TestClient
+import pytest
 
 import app.main as main
 from app.retrieval import RetrievedChunk
 
 client = TestClient(main.app)
+
+
+@pytest.fixture(autouse=True)
+def disable_chat_analytics(monkeypatch) -> None:
+    monkeypatch.setattr(main, "record_chat_question", lambda *args, **kwargs: None)
 
 
 def test_chat_preflight_allows_localhost_and_loopback_origins() -> None:
@@ -66,6 +72,12 @@ def test_greeting_is_conversational_without_retrieval(monkeypatch) -> None:
             AssertionError("A greeting should not query the vector store.")
         ),
     )
+    analytics_records = []
+
+    def record_analytics(question, had_context, answered, settings):
+        analytics_records.append((question, had_context, answered))
+
+    monkeypatch.setattr(main, "record_chat_question", record_analytics)
     monkeypatch.setattr(
         main,
         "create_chat_completion",
@@ -78,6 +90,7 @@ def test_greeting_is_conversational_without_retrieval(monkeypatch) -> None:
     assert response.json()["answer"].startswith("Hi!")
     assert response.json()["sources"] == []
     assert response.json()["insufficient_evidence"] is False
+    assert analytics_records == [("hi what can u answer", False, True)]
 
 
 def test_general_question_reaches_llm_without_matching_portfolio_evidence(

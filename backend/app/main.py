@@ -7,6 +7,7 @@ import psycopg
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from .analytics import record_chat_question
 from .provider import (
     ProviderError,
     create_chat_completion,
@@ -267,6 +268,12 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
             question_embedding = create_embeddings([retrieval_query], settings)[0]
         except ProviderError as error:
             logger.warning("Embedding request failed: %s", error)
+            record_chat_question(
+                chat_request.question,
+                had_context=False,
+                answered=False,
+                settings=settings,
+            )
             raise HTTPException(
                 status_code=502,
                 detail="The assistant could not search its knowledge base.",
@@ -277,6 +284,12 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
         except (psycopg.Error, ValueError) as error:
             error_code = getattr(error, "sqlstate", None)
             logger.error("Knowledge retrieval failed (database code: %s).", error_code)
+            record_chat_question(
+                chat_request.question,
+                had_context=False,
+                answered=False,
+                settings=settings,
+            )
             raise HTTPException(
                 status_code=503,
                 detail="The assistant's knowledge search is temporarily unavailable.",
@@ -284,6 +297,12 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
 
     calculated_answer = _experience_duration_answer(chat_request.question, chunks)
     if calculated_answer is not None:
+        record_chat_question(
+            chat_request.question,
+            had_context=bool(chunks),
+            answered=True,
+            settings=settings,
+        )
         return calculated_answer
 
     messages = [
@@ -321,6 +340,12 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
         answer = create_chat_completion(messages, settings)
     except ProviderError as error:
         logger.warning("Chat completion failed: %s", error)
+        record_chat_question(
+            chat_request.question,
+            had_context=bool(chunks),
+            answered=False,
+            settings=settings,
+        )
         if error.status_code == 429:
             detail = (
                 "The AI provider is temporarily rate-limited. "
@@ -340,10 +365,17 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
             detail=detail,
         ) from error
 
-    return ChatResponse(
+    response = ChatResponse(
         answer=answer,
         sources=_citations(chunks),
         insufficient_evidence=not chunks and _is_personal_question(
             chat_request.question
         ),
     )
+    record_chat_question(
+        chat_request.question,
+        had_context=bool(chunks),
+        answered=True,
+        settings=settings,
+    )
+    return response

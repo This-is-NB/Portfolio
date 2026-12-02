@@ -2,6 +2,10 @@ export type ProjectKind =
   | "workflow"
   | "performance"
   | "machine-learning"
+  | "repository-intelligence"
+  | "sprint-assistant"
+  | "career-assistant"
+  | "portfolio"
   | "browser"
   | "recommendation"
   | "resume-parser"
@@ -50,6 +54,60 @@ export const projects: Project[] = [
   },
   {
     number: "03",
+    category: "AI · REPOSITORY INTELLIGENCE",
+    kind: "repository-intelligence",
+    name: "AIReady",
+    summary: "Repository intelligence for coding agents",
+    description:
+      "Built a Python and MCP platform that profiles repositories, maps code relationships, and assembles layered, task-specific context so coding agents can navigate project structure and conventions more effectively. Evaluation runs reported 48% lower work-token usage and 43% fewer tool calls.",
+    tags: ["Python", "MCP", "Code graphs", "Tree-sitter", "Agent context"],
+    status: "Internal engineering initiative",
+    links: {},
+  },
+  {
+    number: "04",
+    category: "AI · SPRINT PLANNING",
+    kind: "sprint-assistant",
+    name: "ScrumWithAI",
+    summary: "Conversational Jira intelligence and sprint planning",
+    description:
+      "Built AskJira for natural-language sprint insights and an RCA agent for production-incident investigation. Its RAG workflow grounds story generation, refinement, estimates, and acceptance criteria in Jira epics and stories.",
+    tags: ["RAG", "FastAPI", "React", "Jira", "pgvector", "Amazon Titan"],
+    status: "Enterprise AI initiative",
+    links: {},
+  },
+  {
+    number: "05",
+    category: "AI · PORTFOLIO PROJECT",
+    kind: "career-assistant",
+    name: "Conversational Career Assistant",
+    summary: "A cited, retrieval-grounded portfolio chatbot",
+    description:
+      "Built a conversational assistant over reviewed career knowledge with semantic retrieval, source citations, follow-up history, suggested questions, and safeguards against unsupported personal claims.",
+    tags: ["React", "FastAPI", "Gemini", "Supabase pgvector", "RAG"],
+    status: "Live portfolio feature",
+    links: {
+      demo: "https://this-is-nb.github.io/Portfolio/",
+      source: "https://github.com/This-is-NB/Portfolio",
+    },
+  },
+  {
+    number: "06",
+    category: "INTERACTIVE SOFTWARE PORTFOLIO",
+    kind: "portfolio",
+    name: "Naman's Portfolio",
+    summary: "An interactive 3D portfolio and engineering showcase",
+    description:
+      "Designed and built this responsive React and TypeScript portfolio with a 3D developer experience, motion-driven project carousel, and an integrated AI career assistant.",
+    tags: ["React", "TypeScript", "Vite", "GSAP", "Three.js"],
+    status: "Live",
+    links: {
+      demo: "https://this-is-nb.github.io/Portfolio/",
+      source: "https://github.com/This-is-NB/Portfolio",
+    },
+  },
+  {
+    number: "07",
     category: "MACHINE LEARNING",
     kind: "machine-learning",
     name: "ML Made Easy",
@@ -61,7 +119,7 @@ export const projects: Project[] = [
     links: { demo: "https://youtu.be/_Y4ATp5O69s?t=14390" },
   },
   {
-    number: "04",
+    number: "08",
     category: "OPEN-SOURCE DESKTOP BROWSER",
     kind: "browser",
     name: "Nebula",
@@ -72,7 +130,7 @@ export const projects: Project[] = [
     links: { source: "https://github.com/This-is-NB/Nebula" },
   },
   {
-    number: "05",
+    number: "09",
     category: "RECOMMENDATION SYSTEM",
     kind: "recommendation",
     name: "Product Preference Engine",
@@ -83,7 +141,7 @@ export const projects: Project[] = [
     links: {},
   },
   {
-    number: "06",
+    number: "10",
     category: "NLP / RECRUITMENT",
     kind: "resume-parser",
     name: "ATS & Resume Parser",
@@ -94,7 +152,7 @@ export const projects: Project[] = [
     links: {},
   },
   {
-    number: "07",
+    number: "11",
     category: "MEDIA AUTOMATION",
     kind: "transcription",
     name: "Video transcription & speaker classification",
@@ -105,7 +163,7 @@ export const projects: Project[] = [
     links: {},
   },
   {
-    number: "08",
+    number: "12",
     category: "COMPUTER VISION",
     kind: "computer-vision",
     name: "Vision & socket-programming projects",
@@ -116,7 +174,7 @@ export const projects: Project[] = [
     links: {},
   },
   {
-    number: "09",
+    number: "13",
     category: "PERSONAL PROJECT · IN PROGRESS",
     kind: "video-automation",
     name: "AI Video Generator",

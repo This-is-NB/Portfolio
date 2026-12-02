@@ -47,6 +47,22 @@ export default function ProjectArtwork({ kind }: { kind: ProjectKind }) {
         "PYSIDE6 · QT WEBENGINE",
       ],
     },
+    "repository-intelligence": {
+      label: "AIREADY / CODE CONTEXT",
+      lines: ["PROFILE + PARSE", "MAP CODE RELATIONSHIPS", "RETRIEVE TASK CONTEXT"],
+    },
+    "sprint-assistant": {
+      label: "SCRUMWITHAI / JIRA + RAG",
+      lines: ["RETRIEVE SPRINT CONTEXT", "GENERATE ACTIONABLE WORK", "REVIEW WITH GUARDRAILS"],
+    },
+    "career-assistant": {
+      label: "CAREER ASSISTANT / RAG",
+      lines: ["ASK A QUESTION", "SEARCH REVIEWED KNOWLEDGE", "ANSWER WITH SOURCES"],
+    },
+    portfolio: {
+      label: "PORTFOLIO / INTERACTIVE",
+      lines: ["3D DEVELOPER EXPERIENCE", "MOTION-DRIVEN SHOWCASE", "CONVERSATIONAL AI"],
+    },
     recommendation: {
       label: "PRODUCT MATCH / 10K+",
       lines: ["INGREDIENTS", "SIMILARITY", "RECOMMENDATIONS"],

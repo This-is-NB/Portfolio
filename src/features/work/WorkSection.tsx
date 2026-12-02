@@ -75,14 +75,20 @@ export default function WorkSection() {
           <div className="tag-list">
             {activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}
           </div>
-          <div className={Styles.projectLinks}>
-            {activeProject.links.demo
-              ? <a href={activeProject.links.demo} target="_blank" rel="noreferrer">Demo <ArrowUpRight aria-hidden="true" /></a>
-              : <span>DEMO LINK</span>}
-            {activeProject.links.source
-              ? <a href={activeProject.links.source} target="_blank" rel="noreferrer">View source <ArrowUpRight aria-hidden="true" /></a>
-              : <span>SOURCE LINK</span>}
-          </div>
+          {(activeProject.links.demo || activeProject.links.source) && (
+            <div className={Styles.projectLinks}>
+              {activeProject.links.demo && (
+                <a href={activeProject.links.demo} target="_blank" rel="noreferrer">
+                  Demo <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+              {activeProject.links.source && (
+                <a href={activeProject.links.source} target="_blank" rel="noreferrer">
+                  View source <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
         </article>
       </div>
       <a className={Styles.allWork} href="mailto:namanbansal7274@gmail.com">
