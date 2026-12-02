@@ -82,25 +82,6 @@ export default function HomePage() {
         />
       </div>
       <div className={Styles.content}>
-        <GlowCursor
-          color="var(--lime)"
-          intensity={0.8}
-          trailWidth={3}
-          linger={1.4}
-          glow={0.7}
-          clickBurst
-          quality="medium"
-          theme="dark"
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 10,
-            width: "100vw",
-            height: "100vh",
-            pointerEvents: "none",
-          }}
-        />
-        <ScorpionCursor />
         <SiteHeader />
         <main id="top">
           <HeroSection />
@@ -114,6 +95,25 @@ export default function HomePage() {
         </main>
         <SiteFooter />
       </div>
+      <GlowCursor
+        color="var(--lime)"
+        intensity={0.8}
+        trailWidth={3}
+        linger={1.4}
+        glow={0.7}
+        clickBurst
+        quality="medium"
+        theme="dark"
+        style={{
+          position: "fixed",
+          inset: 0,
+          zIndex: 101,
+          width: "100vw",
+          height: "100vh",
+          pointerEvents: "none",
+        }}
+      />
+      <ScorpionCursor />
       <CareerAssistant />
     </div>
   );

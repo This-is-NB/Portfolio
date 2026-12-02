@@ -1,5 +1,5 @@
 import { ArrowUpRight, MessageCircle, Send, Sparkles, X } from "lucide-react";
-import ReactMarkdown from "react-markdown";
+import ReactMarkdown, { defaultUrlTransform } from "react-markdown";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import Styles from "./CareerAssistant.module.scss";
@@ -57,11 +57,17 @@ const EXPERIENCE_SECTIONS = new Set([
   "Operational automation",
   "Role-fit evidence",
 ]);
+const CONTACT_SECTIONS = new Set(["Contact and public profiles"]);
+const PUBLIC_PHONE_LINK = "tel:+917657972048";
 const SUGGESTIONS = [
   "Tell me about DART-SEZ",
   "How did I improve backend performance?",
   "Which projects show my AI experience?",
 ];
+
+function transformMarkdownUrl(url: string) {
+  return url === PUBLIC_PHONE_LINK ? url : defaultUrlTransform(url);
+}
 
 export default function CareerAssistant() {
   const [isOpen, setIsOpen] = useState(false);
@@ -224,7 +230,9 @@ export default function CareerAssistant() {
               >
                 {message.role === "assistant" ? (
                   <div className={Styles.markdown}>
-                    <ReactMarkdown>{message.content}</ReactMarkdown>
+                    <ReactMarkdown urlTransform={transformMarkdownUrl}>
+                      {message.content}
+                    </ReactMarkdown>
                   </div>
                 ) : (
                   <p>{message.content}</p>
@@ -232,18 +240,24 @@ export default function CareerAssistant() {
                 {message.sources && message.sources.length > 0 && (
                   <div className={Styles.sources}>
                     <span className={Styles.sourcesLabel}>SOURCES</span>
-                    {message.sources.map((source) => (
-                      <a
-                        className={Styles.source}
-                        href={`${import.meta.env.BASE_URL}#${
-                          EXPERIENCE_SECTIONS.has(source.section) ? "experience" : "work"
-                        }`}
-                        key={source.chunk_id}
-                      >
-                        <span>{source.project}</span>
-                        <small>{source.section}</small>
-                      </a>
-                    ))}
+                    {message.sources.map((source) => {
+                      const sectionId = CONTACT_SECTIONS.has(source.section)
+                        ? "contact"
+                        : EXPERIENCE_SECTIONS.has(source.section)
+                          ? "experience"
+                          : "work";
+
+                      return (
+                        <a
+                          className={Styles.source}
+                          href={`${import.meta.env.BASE_URL}#${sectionId}`}
+                          key={source.chunk_id}
+                        >
+                          <span>{source.project}</span>
+                          <small>{source.section}</small>
+                        </a>
+                      );
+                    })}
                   </div>
                 )}
               </article>

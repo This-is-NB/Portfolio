@@ -36,3 +36,23 @@ def test_load_knowledge_splits_large_content_without_losing_text(
     assert len(chunks) == 2
     assert all(chunk.project == "Example" for chunk in chunks)
     assert "".join(chunk.content for chunk in chunks) == first + second
+
+
+def test_public_contact_and_resume_are_in_the_retrievable_knowledge() -> None:
+    knowledge_file = (
+        Path(__file__).resolve().parents[1] / "data" / "portfolio_knowledge.md"
+    )
+
+    chunks = load_knowledge(knowledge_file)
+    contact_chunk = next(
+        chunk
+        for chunk in chunks
+        if chunk.section == "Contact and public profiles"
+        and chunk.project == "Contact and resume"
+    )
+
+    assert "namanbansal7274@gmail.com" in contact_chunk.content
+    assert "+91 76579 72048" in contact_chunk.content
+    assert "https://www.linkedin.com/in/namanbansa1" in contact_chunk.content
+    assert "https://github.com/This-is-NB" in contact_chunk.content
+    assert "https://this-is-nb.github.io/Portfolio/resume.pdf" in contact_chunk.content

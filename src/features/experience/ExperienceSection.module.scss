@@ -46,10 +46,43 @@
 
 .progress {
   z-index: 1;
-  background: linear-gradient(to bottom, var(--lime), var(--orange));
-  box-shadow: 0 0 13px #eab3be65;
+  background: linear-gradient(
+    to bottom,
+    #fff 0%,
+    var(--lime) 18%,
+    #fff 48%,
+    var(--lime) 78%,
+    var(--orange) 100%
+  );
+  box-shadow: 0 0 4px var(--lime), 0 0 11px var(--lime), 0 0 24px var(--lime);
   transform: scaleY(0);
   transform-origin: top;
+
+  &::before,
+  &::after {
+    position: absolute;
+    pointer-events: none;
+    content: "";
+  }
+
+  &::before {
+    inset: -2px -5px;
+    border-radius: 999px;
+    background: var(--lime);
+    filter: blur(5px);
+    opacity: .55;
+  }
+
+  &::after {
+    top: 100%;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px 2px #fff, 0 0 14px 5px var(--lime), 0 0 28px 8px var(--lime);
+    transform: translate(-50%, -50%);
+  }
 }
 
 .entry {
