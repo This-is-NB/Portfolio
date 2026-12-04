@@ -97,10 +97,11 @@ const featuredSkills: Record<string, string> = {
   "Spring Boot": "FULL STACK",
   React: "FULL STACK",
   TypeScript: "FULL STACK",
-  PostgreSQL: "FULL STACK",
+  SQL: "FULL STACK",
   Python: "AI FDE",
   FastAPI: "AI FDE",
   RAG: "AI FDE",
+  "Agentic AI": "AI FDE",
   "API integration": "AI FDE",
   "Workflow automation": "AI FDE",
 };

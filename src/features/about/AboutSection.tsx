@@ -33,7 +33,7 @@ const skillGroups = [
   },
   {
     name: "ML & SPECIALIZED",
-    skills: ["RAG", "Computer vision", "NLP", "OpenCV", "YOLO", "CNN", "Tesseract OCR", "Cosine similarity", "PyQt5", "PyQtWebEngine", "PyCaret", "Streamlit", "AutoVIZ", "AWS Transcribe", "Redis-queue", "Celery", "Socket programming"],
+    skills: ["Agentic AI", "RAG", "Computer vision", "NLP", "OpenCV", "YOLO", "CNN", "Tesseract OCR", "Cosine similarity", "PyQt5", "PyQtWebEngine", "PyCaret", "Streamlit", "AutoVIZ", "AWS Transcribe", "Redis-queue", "Celery", "Socket programming"],
   },
 ];
 
