@@ -73,6 +73,62 @@
   box-shadow: 0 20px 46px -18px rgba(0, 0, 0, 0.8);
 }
 
+.skill-drift-wall__tile.is-featured .skill-drift-wall__tile-inner {
+  border-color: rgba(234, 179, 190, 0.68);
+  background:
+    radial-gradient(ellipse at 95% 0%, rgba(234, 179, 190, 0.24), transparent 58%),
+    linear-gradient(145deg, rgba(42, 28, 40, 0.98), rgba(20, 16, 23, 0.98));
+  opacity: 1;
+  transform: translateZ(12px);
+  animation: skill-rose-glow 6s ease-in-out infinite;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 179, 190, 0.12),
+    0 0 12px rgba(234, 179, 190, 0.18),
+    0 0 24px rgba(168, 140, 174, 0.1);
+}
+
+.skill-drift-wall__tile.is-featured .skill-drift-wall__name {
+  color: #fff;
+  font-weight: 700;
+  text-shadow: 0 0 8px rgba(234, 179, 190, 0.18);
+}
+
+.skill-drift-wall__tile.is-featured .skill-drift-wall__category {
+  color: #f3d9df;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 8px rgba(234, 179, 190, 0.48);
+}
+
+.skill-drift-wall__tile.is-featured.is-active .skill-drift-wall__tile-inner {
+  border-color: rgba(243, 217, 223, 0.88);
+  transform: translateZ(34px);
+  animation: none;
+  box-shadow:
+    inset 0 0 0 1px rgba(234, 179, 190, 0.1),
+    0 0 16px rgba(234, 179, 190, 0.16),
+    0 20px 46px -18px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes skill-rose-glow {
+  0%,
+  100% {
+    border-color: rgba(234, 179, 190, 0.58);
+    box-shadow:
+      inset 0 0 0 1px rgba(234, 179, 190, 0.1),
+      0 0 12px rgba(234, 179, 190, 0.16),
+      0 0 24px rgba(168, 140, 174, 0.1);
+  }
+
+  50% {
+    border-color: rgba(243, 217, 223, 0.82);
+    box-shadow:
+      inset 0 0 0 1px rgba(234, 179, 190, 0.16),
+      0 0 18px rgba(234, 179, 190, 0.3),
+      0 0 32px rgba(168, 140, 174, 0.16);
+  }
+}
+
 .skill-drift-wall__logo {
   width: 36px;
   height: 36px;
@@ -91,10 +147,22 @@
   box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
 }
 
+.skill-drift-wall__tile.is-featured .skill-drift-wall__logo {
+  border-color: rgba(234, 179, 190, 0.42);
+  box-shadow:
+    0 0 12px rgba(234, 179, 190, 0.22),
+    0 0 20px rgba(168, 140, 174, 0.12);
+}
+
+.skill-drift-wall__logo img,
 .skill-drift-wall__logo svg {
   display: block;
   width: 25px;
   height: 25px;
+  object-fit: contain;
+}
+
+.skill-drift-wall__logo svg {
   fill: currentColor;
 }
 
@@ -150,6 +218,7 @@
     flex-basis: 31px;
   }
 
+  .skill-drift-wall__logo img,
   .skill-drift-wall__logo svg {
     width: 22px;
     height: 22px;
@@ -162,6 +231,10 @@
   .skill-drift-wall__category {
     font-size: 6px;
   }
+
+  .skill-drift-wall__tile.is-featured .skill-drift-wall__category {
+    font-size: 6.5px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -172,5 +245,9 @@
 
   .skill-drift-wall__tile-inner {
     transition: none;
+  }
+
+  .skill-drift-wall__tile.is-featured .skill-drift-wall__tile-inner {
+    animation: none;
   }
 }

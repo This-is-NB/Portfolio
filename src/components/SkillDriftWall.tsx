@@ -6,6 +6,7 @@ import {
   siCelery,
   siCplusplus,
   siDocker,
+  siFastapi,
   siFlask,
   siGit,
   siHtml5,
@@ -17,7 +18,6 @@ import {
   siJunit5,
   siMongodb,
   siMysql,
-  siOpenjdk,
   siOpencv,
   siPostgresql,
   siPostman,
@@ -32,6 +32,7 @@ import {
   siYolo,
   type SimpleIcon,
 } from "simple-icons";
+import javaLogo from "../assets/java.svg";
 
 export interface SkillWallItem {
   name: string;
@@ -56,8 +57,8 @@ interface ColumnMeta {
   copies: number;
 }
 
-const skillLogos: Record<string, SimpleIcon> = {
-  Java: siOpenjdk,
+const skillLogos: Record<string, SimpleIcon | string> = {
+  Java: javaLogo,
   Python: siPython,
   "C/C++": siCplusplus,
   JavaScript: siJavascript,
@@ -68,6 +69,7 @@ const skillLogos: Record<string, SimpleIcon> = {
   "HTML/CSS": siHtml5,
   "Spring Boot": siSpringboot,
   "Spring WebFlux": siSpringboot,
+  FastAPI: siFastapi,
   Hibernate: siHibernate,
   Flask: siFlask,
   MySQL: siMysql,
@@ -90,14 +92,29 @@ const skillLogos: Record<string, SimpleIcon> = {
   "Camunda BPMN": siCamunda,
 };
 
+const featuredSkills: Record<string, string> = {
+  Java: "FULL STACK",
+  "Spring Boot": "FULL STACK",
+  React: "FULL STACK",
+  TypeScript: "FULL STACK",
+  PostgreSQL: "FULL STACK",
+  Python: "AI FDE",
+  FastAPI: "AI FDE",
+  RAG: "AI FDE",
+  "API integration": "AI FDE",
+  "Workflow automation": "AI FDE",
+};
+
 const getMonogram = (name: string) =>
-  name
-    .split(/[\s/&-]+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+  name === "RAG"
+    ? name
+    : name
+        .split(/[\s/&-]+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map((part) => part[0])
+        .join("")
+        .toUpperCase();
 
 const needsLightLogoSurface = (hex: string) => {
   const color = Number.parseInt(hex, 16);
@@ -413,13 +430,15 @@ export default function SkillDriftWall({
                   columnItemsForWall.map((item, index) => {
                     const id = `${column}-${copy}-${index}`;
                     const logo = skillLogos[item.name];
-                    const logoClass = logo && needsLightLogoSurface(logo.hex)
+                    const featureLabel = featuredSkills[item.name];
+                    const logoHex = logo && typeof logo !== "string" ? logo.hex : null;
+                    const logoClass = logoHex && needsLightLogoSurface(logoHex)
                       ? " is-low-contrast"
                       : "";
                     return (
                       <div
                         key={id}
-                        className={`skill-drift-wall__tile${activeTile === id ? " is-active" : ""}`}
+                        className={`skill-drift-wall__tile${activeTile === id ? " is-active" : ""}${featureLabel ? " is-featured" : ""}`}
                         onPointerEnter={() => activateTile(id, column)}
                         onPointerLeave={() => releaseTile(id)}
                       >
@@ -428,7 +447,9 @@ export default function SkillDriftWall({
                             className={`skill-drift-wall__logo${logoClass}`}
                             aria-hidden="true"
                           >
-                            {logo ? (
+                            {typeof logo === "string" ? (
+                              <img src={logo} alt="" draggable={false} />
+                            ) : logo ? (
                               <svg
                                 viewBox="0 0 24 24"
                                 style={{ color: `#${logo.hex}` }}
@@ -443,7 +464,7 @@ export default function SkillDriftWall({
                           <span className="skill-drift-wall__copy">
                             <span className="skill-drift-wall__name">{item.name}</span>
                             <span className="skill-drift-wall__category">
-                              {item.category}
+                              {featureLabel ?? item.category}
                             </span>
                           </span>
                         </span>

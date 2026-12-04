@@ -13,7 +13,7 @@ const skillGroups = [
   },
   {
     name: "BACKEND",
-    skills: ["Spring Boot", "Spring WebFlux", "REST APIs", "WebClient", "Flux", "CompletableFuture", "JDBC", "Hibernate", "Hibernate Envers", "Camunda BPMN", "Flask"],
+    skills: ["Spring Boot", "Spring WebFlux", "FastAPI", "REST APIs", "WebClient", "Flux", "CompletableFuture", "JDBC", "Hibernate", "Hibernate Envers", "Camunda BPMN", "Flask"],
   },
   {
     name: "DATABASES",
@@ -33,7 +33,7 @@ const skillGroups = [
   },
   {
     name: "ML & SPECIALIZED",
-    skills: ["Computer vision", "NLP", "OpenCV", "YOLO", "CNN", "Tesseract OCR", "Cosine similarity", "PyQt5", "PyQtWebEngine", "PyCaret", "Streamlit", "AutoVIZ", "AWS Transcribe", "Redis-queue", "Celery", "Socket programming"],
+    skills: ["RAG", "Computer vision", "NLP", "OpenCV", "YOLO", "CNN", "Tesseract OCR", "Cosine similarity", "PyQt5", "PyQtWebEngine", "PyCaret", "Streamlit", "AutoVIZ", "AWS Transcribe", "Redis-queue", "Celery", "Socket programming"],
   },
 ];
 
