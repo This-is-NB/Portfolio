@@ -131,12 +131,6 @@ The site is configured for the `This-is-NB/Portfolio` project repository.
 
 The workflow builds the app and deploys the `dist/` output. Vite's `/Portfolio/` base path ensures assets, including the 3D model and favicon, load from the project-site URL.
 
-The root site has an initial deployment in `This-is-NB/This-is-NB.github.io`. The `Portfolio` workflow can also publish future root-site builds there; add the following secret to enable automatic syncing:
+The root site at <https://this-is-nb.github.io/> is built by a workflow in `This-is-NB/This-is-NB.github.io`. It checks out the public `Portfolio` source, builds with `/` asset paths, and deploys through GitHub Pages once an hour. Run that workflow manually for an immediate update. Its `VITE_CHAT_API_URL` Actions variable should match the one configured in `This-is-NB/Portfolio`.
 
-1. Create a fine-grained personal access token limited to `This-is-NB/This-is-NB.github.io` with **Contents: read and write** permission.
-2. In `This-is-NB/Portfolio`, add that token under **Settings → Secrets and variables → Actions** as `ROOT_SITE_DEPLOY_TOKEN`.
-3. If the root-site repository is empty, create an initial README or other file on `main` so the branch exists.
-4. In `This-is-NB/This-is-NB.github.io`, open **Settings → Pages** and select **Deploy from a branch**, branch `main`, folder `/ (root)`.
-5. Push to `main` or run the workflow manually. It publishes the generated root-site files to the root-site repository's `main` branch.
-
-The root build uses `/` for asset paths and the root URL as its canonical address; the `/Portfolio/` site remains available as an alternate URL.
+Both URLs use the root address as their canonical URL; `/Portfolio/` remains available as an alternate URL.
