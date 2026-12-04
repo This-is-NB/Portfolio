@@ -27,14 +27,27 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      - name: Build site
+      - name: Build project site
         env:
           VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
+          VITE_SITE_URL: https://this-is-nb.github.io/
+          VITE_BASE_PATH: /Portfolio/
         run: npm run build
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
+      - name: Build root site
+        env:
+          VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
+          VITE_SITE_URL: https://this-is-nb.github.io/
+          VITE_BASE_PATH: /
+        run: npm run build:root
+      - name: Upload root site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: root-site
+          path: dist-root
 
   deploy:
     environment:
@@ -42,7 +55,26 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     needs: build
+    env:
+      ROOT_SITE_DEPLOY_TOKEN: ${{ secrets.ROOT_SITE_DEPLOY_TOKEN }}
     steps:
+      - name: Download root site artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: root-site
+          path: dist-root
+      - name: Deploy root site
+        if: ${{ env.ROOT_SITE_DEPLOY_TOKEN != '' }}
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          personal_token: ${{ env.ROOT_SITE_DEPLOY_TOKEN }}
+          external_repository: This-is-NB/This-is-NB.github.io
+          publish_branch: main
+          publish_dir: ./dist-root
+          force_orphan: true
+      - name: Report missing root-site deployment token
+        if: ${{ env.ROOT_SITE_DEPLOY_TOKEN == '' }}
+        run: echo "::warning::Set ROOT_SITE_DEPLOY_TOKEN in Portfolio repository Actions secrets to keep the root site in sync."
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

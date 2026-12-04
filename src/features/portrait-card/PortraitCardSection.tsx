@@ -52,7 +52,7 @@ export default function PortraitCardSection() {
       >
         {isNearViewport && (
           <Lanyard
-            frontImage={`${import.meta.env.BASE_URL}naman.jpg`}
+            frontImage={`${import.meta.env.BASE_URL}1000085534.jpg`}
             imageFit="cover"
             orientation="portrait"
             finish="matte"
