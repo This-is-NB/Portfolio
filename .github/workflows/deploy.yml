@@ -48,3 +48,22 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  sync-root-site:
+    name: Rebuild root GitHub Pages site
+    runs-on: ubuntu-latest
+    needs: deploy
+    steps:
+      - name: Dispatch root-site deployment
+        env:
+          GH_TOKEN: ${{ secrets.ROOT_PAGES_DISPATCH_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::ROOT_PAGES_DISPATCH_TOKEN is not configured; skipping the root-site rebuild."
+            exit 0
+          fi
+
+          gh api \
+            --method POST \
+            repos/This-is-NB/This-is-NB.github.io/actions/workflows/deploy.yml/dispatches \
+            --field ref=main

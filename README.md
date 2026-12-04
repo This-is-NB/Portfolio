@@ -134,3 +134,14 @@ The workflow builds the app and deploys the `dist/` output. Vite's `/Portfolio/`
 The root site at <https://this-is-nb.github.io/> is built by a workflow in `This-is-NB/This-is-NB.github.io`. It checks out the public `Portfolio` source, builds with `/` asset paths, and deploys through GitHub Pages once an hour. Run that workflow manually for an immediate update. Its `VITE_CHAT_API_URL` Actions variable should match the one configured in `This-is-NB/Portfolio`.
 
 Both URLs use the root address as their canonical URL; `/Portfolio/` remains available as an alternate URL.
+
+### Keep the root and project Pages sites in sync
+
+The project Pages deployment can rebuild the root site after it finishes. This requires one repository secret:
+
+1. Create a fine-grained GitHub PAT with access to `This-is-NB/This-is-NB.github.io`.
+2. Grant the token **Actions: Read and write** permission for that repository.
+3. In `This-is-NB/Portfolio`, open **Settings → Secrets and variables → Actions → Secrets**.
+4. Add `ROOT_PAGES_DISPATCH_TOKEN` with the PAT value.
+
+After the `Deploy to GitHub Pages` workflow successfully deploys `/Portfolio/`, it sends a `workflow_dispatch` request to the root site's `.github/workflows/deploy.yml`. The root workflow then rebuilds the same source from `main` and deploys it at `https://this-is-nb.github.io/`.
