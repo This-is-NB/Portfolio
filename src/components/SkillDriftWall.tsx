@@ -1,34 +1,37 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import "./SkillDriftWall.css";
-import openJdkLogo from "simple-icons/icons/openjdk.svg";
-import pythonLogo from "simple-icons/icons/python.svg";
-import cppLogo from "simple-icons/icons/cplusplus.svg";
-import javascriptLogo from "simple-icons/icons/javascript.svg";
-import typescriptLogo from "simple-icons/icons/typescript.svg";
-import reactLogo from "simple-icons/icons/react.svg";
-import angularLogo from "simple-icons/icons/angular.svg";
-import tanstackLogo from "simple-icons/icons/tanstack.svg";
-import htmlLogo from "simple-icons/icons/html5.svg";
-import springLogo from "simple-icons/icons/springboot.svg";
-import hibernateLogo from "simple-icons/icons/hibernate.svg";
-import flaskLogo from "simple-icons/icons/flask.svg";
-import mysqlLogo from "simple-icons/icons/mysql.svg";
-import postgresqlLogo from "simple-icons/icons/postgresql.svg";
-import mongodbLogo from "simple-icons/icons/mongodb.svg";
-import jenkinsLogo from "simple-icons/icons/jenkins.svg";
-import terraformLogo from "simple-icons/icons/terraform.svg";
-import dockerLogo from "simple-icons/icons/docker.svg";
-import gitLogo from "simple-icons/icons/git.svg";
-import postmanLogo from "simple-icons/icons/postman.svg";
-import intellijLogo from "simple-icons/icons/intellijidea.svg";
-import junitLogo from "simple-icons/icons/junit5.svg";
-import jestLogo from "simple-icons/icons/jest.svg";
-import opencvLogo from "simple-icons/icons/opencv.svg";
-import yoloLogo from "simple-icons/icons/yolo.svg";
-import streamlitLogo from "simple-icons/icons/streamlit.svg";
-import celeryLogo from "simple-icons/icons/celery.svg";
-import redisLogo from "simple-icons/icons/redis.svg";
-import camundaLogo from "simple-icons/icons/camunda.svg";
+import {
+  siAngular,
+  siCamunda,
+  siCelery,
+  siCplusplus,
+  siDocker,
+  siFlask,
+  siGit,
+  siHtml5,
+  siHibernate,
+  siIntellijidea,
+  siJenkins,
+  siJest,
+  siJavascript,
+  siJunit5,
+  siMongodb,
+  siMysql,
+  siOpenjdk,
+  siOpencv,
+  siPostgresql,
+  siPostman,
+  siPython,
+  siReact,
+  siRedis,
+  siSpringboot,
+  siStreamlit,
+  siTanstack,
+  siTerraform,
+  siTypescript,
+  siYolo,
+  type SimpleIcon,
+} from "simple-icons";
 
 export interface SkillWallItem {
   name: string;
@@ -53,38 +56,38 @@ interface ColumnMeta {
   copies: number;
 }
 
-const skillLogos: Record<string, string> = {
-  Java: openJdkLogo,
-  Python: pythonLogo,
-  "C/C++": cppLogo,
-  JavaScript: javascriptLogo,
-  TypeScript: typescriptLogo,
-  React: reactLogo,
-  Angular: angularLogo,
-  "React Query": tanstackLogo,
-  "HTML/CSS": htmlLogo,
-  "Spring Boot": springLogo,
-  "Spring WebFlux": springLogo,
-  Hibernate: hibernateLogo,
-  Flask: flaskLogo,
-  MySQL: mysqlLogo,
-  PostgreSQL: postgresqlLogo,
-  "AWS Aurora PostgreSQL": postgresqlLogo,
-  MongoDB: mongodbLogo,
-  Jenkins: jenkinsLogo,
-  Terraform: terraformLogo,
-  Docker: dockerLogo,
-  Git: gitLogo,
-  Postman: postmanLogo,
-  IntelliJ: intellijLogo,
-  JUnit: junitLogo,
-  Jest: jestLogo,
-  OpenCV: opencvLogo,
-  YOLO: yoloLogo,
-  Streamlit: streamlitLogo,
-  Celery: celeryLogo,
-  "Redis-queue": redisLogo,
-  "Camunda BPMN": camundaLogo,
+const skillLogos: Record<string, SimpleIcon> = {
+  Java: siOpenjdk,
+  Python: siPython,
+  "C/C++": siCplusplus,
+  JavaScript: siJavascript,
+  TypeScript: siTypescript,
+  React: siReact,
+  Angular: siAngular,
+  "React Query": siTanstack,
+  "HTML/CSS": siHtml5,
+  "Spring Boot": siSpringboot,
+  "Spring WebFlux": siSpringboot,
+  Hibernate: siHibernate,
+  Flask: siFlask,
+  MySQL: siMysql,
+  PostgreSQL: siPostgresql,
+  "AWS Aurora PostgreSQL": siPostgresql,
+  MongoDB: siMongodb,
+  Jenkins: siJenkins,
+  Terraform: siTerraform,
+  Docker: siDocker,
+  Git: siGit,
+  Postman: siPostman,
+  IntelliJ: siIntellijidea,
+  JUnit: siJunit5,
+  Jest: siJest,
+  OpenCV: siOpencv,
+  YOLO: siYolo,
+  Streamlit: siStreamlit,
+  Celery: siCelery,
+  "Redis-queue": siRedis,
+  "Camunda BPMN": siCamunda,
 };
 
 const getMonogram = (name: string) =>
@@ -95,6 +98,14 @@ const getMonogram = (name: string) =>
     .map((part) => part[0])
     .join("")
     .toUpperCase();
+
+const needsLightLogoSurface = (hex: string) => {
+  const color = Number.parseInt(hex, 16);
+  const red = (color >> 16) & 255;
+  const green = (color >> 8) & 255;
+  const blue = color & 255;
+  return red * 0.2126 + green * 0.7152 + blue * 0.0722 < 112;
+};
 
 const getColumnCount = (width: number) =>
   width < 380 ? 2 : width < 520 ? 3 : width < 1000 ? 4 : 5;
@@ -402,6 +413,9 @@ export default function SkillDriftWall({
                   columnItemsForWall.map((item, index) => {
                     const id = `${column}-${copy}-${index}`;
                     const logo = skillLogos[item.name];
+                    const logoClass = logo && needsLightLogoSurface(logo.hex)
+                      ? " is-low-contrast"
+                      : "";
                     return (
                       <div
                         key={id}
@@ -410,9 +424,18 @@ export default function SkillDriftWall({
                         onPointerLeave={() => releaseTile(id)}
                       >
                         <span className="skill-drift-wall__tile-inner">
-                          <span className="skill-drift-wall__logo" aria-hidden="true">
+                          <span
+                            className={`skill-drift-wall__logo${logoClass}`}
+                            aria-hidden="true"
+                          >
                             {logo ? (
-                              <img src={logo} alt="" draggable={false} />
+                              <svg
+                                viewBox="0 0 24 24"
+                                style={{ color: `#${logo.hex}` }}
+                                focusable="false"
+                              >
+                                <path d={logo.path} />
+                              </svg>
                             ) : (
                               <span>{getMonogram(item.name)}</span>
                             )}

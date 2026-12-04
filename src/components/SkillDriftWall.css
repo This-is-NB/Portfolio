@@ -74,21 +74,28 @@
 }
 
 .skill-drift-wall__logo {
-  width: 30px;
-  height: 30px;
-  flex: 0 0 30px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, currentColor 20%, rgba(255, 255, 255, 0.08));
+  box-shadow: 0 0 14px color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.skill-drift-wall__logo img {
+.skill-drift-wall__logo.is-low-contrast {
+  border-color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 0 14px rgba(255, 255, 255, 0.18);
+}
+
+.skill-drift-wall__logo svg {
   display: block;
-  width: 19px;
-  height: 19px;
-  object-fit: contain;
+  width: 25px;
+  height: 25px;
+  fill: currentColor;
 }
 
 .skill-drift-wall__logo > span {
@@ -138,14 +145,14 @@
   }
 
   .skill-drift-wall__logo {
-    width: 27px;
-    height: 27px;
-    flex-basis: 27px;
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
   }
 
-  .skill-drift-wall__logo img {
-    width: 17px;
-    height: 17px;
+  .skill-drift-wall__logo svg {
+    width: 22px;
+    height: 22px;
   }
 
   .skill-drift-wall__name {

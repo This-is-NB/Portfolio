@@ -57,8 +57,8 @@
     z-index: 1;
     inset: 0;
     background:
-      linear-gradient(90deg, #100b10a8 0%, #100b1070 34%, #100b1020 70%, #100b1030 100%),
-      linear-gradient(0deg, #100b1066 0%, transparent 35%, #100b104d 100%);
+      linear-gradient(90deg, #100b1075 0%, #100b1040 34%, #100b100d 70%, #100b1018 100%),
+      linear-gradient(0deg, #100b1042 0%, transparent 35%, #100b102e 100%);
     content: "";
   }
 }
@@ -67,7 +67,7 @@
   --dw-height: 100%;
   position: absolute;
   inset: 0;
-  opacity: 0.58;
+  opacity: 1;
 }
 
 .skillBackdropLabel {
@@ -106,7 +106,7 @@
   }
 
   .skillWall {
-    opacity: 0.44;
+    opacity: 0.92;
   }
 
   .skillBackdropLabel {
