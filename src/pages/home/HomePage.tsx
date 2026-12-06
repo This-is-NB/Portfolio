@@ -1,7 +1,8 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useRef } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import LetterGlitch from "../../components/LetterGlitch";
 import GlowCursor from "../../components/GlowCursor";
 import ScorpionCursor from "../../components/ScorpionCursor";
@@ -17,11 +18,16 @@ import PortraitCardSection from "../../features/portrait-card/PortraitCardSectio
 import CareerAssistant from "../../features/career-assistant/CareerAssistant";
 import SiteFooter from "../../features/footer/SiteFooter";
 import Styles from "./HomePage.module.scss";
+import CompanionStyles from "../../features/companion/PortfolioCompanion.module.scss";
+
+const PortfolioCompanion = lazy(() => import("../../features/companion/PortfolioCompanion"));
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 export default function HomePage() {
   const pageRef = useRef<HTMLDivElement>(null);
+  const companionLauncher = useRef<HTMLButtonElement>(null);
+  const [companionOpen, setCompanionOpen] = useState(false);
 
   useGSAP(
     () => {
@@ -115,6 +121,27 @@ export default function HomePage() {
       />
       <ScorpionCursor />
       <CareerAssistant />
+      {createPortal(
+        companionOpen ? (
+          <Suspense fallback={<div className={CompanionStyles.launcher} role="status">Loading Mini Naman…</div>}>
+            <PortfolioCompanion onClose={() => {
+              setCompanionOpen(false);
+              requestAnimationFrame(() => companionLauncher.current?.focus());
+            }} />
+          </Suspense>
+        ) : (
+          <button
+            ref={companionLauncher}
+            className={CompanionStyles.launcher}
+            type="button"
+            onClick={() => setCompanionOpen(true)}
+          >
+            <img src={`${import.meta.env.BASE_URL}naman-avatar.png`} alt="" />
+            Meet Mini Naman
+          </button>
+        ),
+        document.body,
+      )}
     </div>
   );
 }

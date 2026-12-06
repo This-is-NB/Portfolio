@@ -68,7 +68,7 @@ export type CharacterMotion = {
   targetY: number;
 };
 
-type LookState = {
+export type LookState = {
   x: number;
   y: number;
   rotation: number;
@@ -247,7 +247,7 @@ function aimBoneAxisWorld(
   root.updateMatrixWorld(true);
 }
 
-function PortraitModel({
+export function PortraitModel({
   look,
   motion,
   onLoaded,
@@ -484,7 +484,7 @@ function PortraitModel({
   );
 }
 
-class PortraitErrorBoundary extends Component<
+export class PortraitErrorBoundary extends Component<
   { children: ReactNode; onError: () => void },
   { hasError: boolean }
 > {
