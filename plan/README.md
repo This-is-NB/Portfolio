@@ -1,6 +1,6 @@
 # Portfolio improvements
 
-Each phase has its own scope and verification checklist. Finish and review one phase before starting the next.
+Read [the detailed plan](plan.md) for what changes, why it matters, how it will be built, and how each phase will be verified. The files below are short tracking checklists.
 
 | Phase | Goal | Status |
 | --- | --- | --- |
