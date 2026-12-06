@@ -56,9 +56,9 @@ export default function WorkSection() {
             pauseOnHover
             parallax={0.35}
             stretch={0.35}
-            depthFade={0.62}
+            depthFade={0.18}
             fadeColor="#0d0b0f"
-            innerShade={0.62}
+            innerShade={0}
             cornerRadius={18}
             captions={false}
             onChange={setActiveIndex}

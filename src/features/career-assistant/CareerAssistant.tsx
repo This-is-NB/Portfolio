@@ -2,6 +2,8 @@ import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
+import LatticeLoader from "../../components/LatticeLoader";
+import type { LatticeStatus } from "../../components/LatticeLoader";
 import Styles from "./CareerAssistant.module.scss";
 
 type Citation = {
@@ -68,6 +70,7 @@ export default function CareerAssistant() {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [requestStatus, setRequestStatus] = useState<LatticeStatus | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome",
@@ -87,6 +90,12 @@ export default function CareerAssistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, isSending]);
 
+  useEffect(() => {
+    if (!requestStatus || requestStatus === "working") return;
+    const timeoutId = window.setTimeout(() => setRequestStatus(null), 1200);
+    return () => window.clearTimeout(timeoutId);
+  }, [requestStatus]);
+
   async function submitQuestion(question: string) {
     const trimmedQuestion = question.trim();
     if (!trimmedQuestion || isSending) return;
@@ -100,6 +109,7 @@ export default function CareerAssistant() {
     setMessages(nextMessages);
     setInput("");
     setIsSending(true);
+    setRequestStatus("working");
 
     if (!API_URL) {
       setMessages([
@@ -112,6 +122,7 @@ export default function CareerAssistant() {
         },
       ]);
       setIsSending(false);
+      setRequestStatus("error");
       return;
     }
 
@@ -161,6 +172,7 @@ export default function CareerAssistant() {
           sources: body.sources,
         },
       ]);
+      setRequestStatus("done");
     } catch (error) {
       const message =
         error instanceof DOMException && error.name === "AbortError"
@@ -172,6 +184,7 @@ export default function CareerAssistant() {
         ...current,
         { id: crypto.randomUUID(), role: "assistant", content: message },
       ]);
+      setRequestStatus("error");
     } finally {
       window.clearTimeout(timeoutId);
       setIsSending(false);
@@ -280,10 +293,29 @@ export default function CareerAssistant() {
               </div>
             )}
 
-            {isSending && (
-              <p className={Styles.loading} role="status">
-                Thinking and searching relevant notes…
-              </p>
+            {(isSending || requestStatus) && (
+              <div className={Styles.loading}>
+                <LatticeLoader
+                  status={isSending ? "working" : (requestStatus ?? "working")}
+                  label="Thinking"
+                  doneLabel="Answered"
+                  errorLabel="Request failed"
+                  pattern="orbit"
+                  grid={3}
+                  shape="round"
+                  color="#d3ef70"
+                  doneColor="#d3ef70"
+                  errorColor="#e8794f"
+                  cellSize={5}
+                  gap={2}
+                  fontSize={11}
+                  step={70}
+                  idleOpacity={0.2}
+                  glow
+                  glowColor="#d3ef70"
+                  showTimer
+                />
+              </div>
             )}
             <div ref={messagesEndRef} />
           </div>
