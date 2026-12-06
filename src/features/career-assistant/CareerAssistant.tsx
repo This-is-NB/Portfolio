@@ -1,7 +1,16 @@
-import { ArrowUpRight, MessageCircle, Send, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Maximize2,
+  Minimize2,
+  Plus,
+  Send,
+  X,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import type { FormEvent, KeyboardEvent } from "react";
 import LatticeLoader from "../../components/LatticeLoader";
 import type { LatticeStatus } from "../../components/LatticeLoader";
 import Styles from "./CareerAssistant.module.scss";
@@ -61,30 +70,103 @@ const EXPERIENCE_SECTIONS = new Set([
 ]);
 const CONTACT_SECTIONS = new Set(["Contact and public profiles"]);
 const SUGGESTIONS = [
-  "Tell me about DART-SEZ",
+  "Tell me about DART-SEZ.",
   "How did I improve backend performance?",
-  "Which projects show my AI experience?",
+  "Which projects demonstrate my AI experience?",
 ];
+const WELCOME_MESSAGE: Message = {
+  id: "welcome",
+  role: "assistant",
+  content:
+    "Ask about my work, or ask me anything else. I’ll cite public portfolio facts and tell you when I don’t have enough evidence.",
+};
 
 export default function CareerAssistant() {
   const [isOpen, setIsOpen] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
   const [input, setInput] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [requestStatus, setRequestStatus] = useState<LatticeStatus | null>(null);
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Ask about my work, or ask me anything else. I’ll cite public portfolio facts and tell you when I don’t have enough evidence.",
-    },
-  ]);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [messages, setMessages] = useState<Message[]>([WELCOME_MESSAGE]);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
+  const [copyErrorId, setCopyErrorId] = useState<string | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const expandButtonRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const isOpenRef = useRef(isOpen);
+  isOpenRef.current = isOpen;
+  const isInitialConversation =
+    messages.length === 1 && messages[0].id === WELCOME_MESSAGE.id;
 
   useEffect(() => {
-    if (isOpen) inputRef.current?.focus();
+    if (isOpen && !isExpanded) inputRef.current?.focus();
+  }, [isOpen, isExpanded]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    document.body.classList.add("career-assistant-open");
+    return () => document.body.classList.remove("career-assistant-open");
   }, [isOpen]);
+
+  useEffect(() => {
+    if (isExpanded) {
+      inputRef.current?.focus();
+    }
+  }, [isExpanded]);
+
+  useEffect(() => {
+    if (!isExpanded) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        returnFocusRef.current = expandButtonRef.current;
+        setIsExpanded(false);
+        return;
+      }
+
+      if (event.key !== "Tab" || !panelRef.current) return;
+
+      const focusableElements = panelRef.current.querySelectorAll<HTMLElement>(
+        'button:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+      );
+      const firstElement = focusableElements.item(0);
+      const lastElement = focusableElements.item(focusableElements.length - 1);
+
+      if (!firstElement || !lastElement) return;
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+      window.requestAnimationFrame(() => {
+        const target = returnFocusRef.current;
+        if (target?.isConnected && !target.hasAttribute("hidden")) {
+          target.focus();
+        } else if (isOpenRef.current) {
+          expandButtonRef.current?.focus();
+        } else {
+          launcherRef.current?.focus();
+        }
+      });
+    };
+  }, [isExpanded, isOpen]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -95,6 +177,13 @@ export default function CareerAssistant() {
     const timeoutId = window.setTimeout(() => setRequestStatus(null), 1200);
     return () => window.clearTimeout(timeoutId);
   }, [requestStatus]);
+
+  useEffect(() => {
+    const textarea = inputRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 144)}px`;
+  }, [input]);
 
   async function submitQuestion(question: string) {
     const trimmedQuestion = question.trim();
@@ -196,12 +285,70 @@ export default function CareerAssistant() {
     void submitQuestion(input);
   }
 
+  function handleInputKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (
+      event.key === "Enter" &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
+      event.preventDefault();
+      void submitQuestion(input);
+    }
+  }
+
+  function openAssistant() {
+    setIsOpen(true);
+  }
+
+  function closeAssistant() {
+    returnFocusRef.current = launcherRef.current;
+    setIsExpanded(false);
+    setIsOpen(false);
+  }
+
+  function expandAssistant() {
+    returnFocusRef.current = expandButtonRef.current;
+    setIsExpanded(true);
+  }
+
+  function minimizeAssistant() {
+    returnFocusRef.current = expandButtonRef.current;
+    setIsExpanded(false);
+  }
+
+  function startNewConversation() {
+    if (isSending) return;
+    setMessages([WELCOME_MESSAGE]);
+    setRequestStatus(null);
+    setCopiedMessageId(null);
+    setCopyErrorId(null);
+    setInput("");
+    inputRef.current?.focus();
+  }
+
+  async function copyResponse(message: Message) {
+    try {
+      await navigator.clipboard.writeText(message.content);
+      setCopiedMessageId(message.id);
+      setCopyErrorId(null);
+      window.setTimeout(() => setCopiedMessageId(null), 1600);
+    } catch {
+      setCopyErrorId(message.id);
+      setCopiedMessageId(null);
+    }
+  }
+
   return (
-    <div className={Styles.widget}>
+    <div
+      className={`${Styles.widget}${isExpanded ? ` ${Styles.widgetExpanded}` : ""}`}
+    >
       {isOpen && (
         <section
+          ref={panelRef}
           id="career-assistant-panel"
-          className={Styles.panel}
+          className={`${Styles.panel}${isExpanded ? ` ${Styles.panelExpanded}` : ""}`}
+          role={isExpanded ? "dialog" : "region"}
+          aria-modal={isExpanded || undefined}
           aria-labelledby="career-assistant-title"
           aria-describedby="career-assistant-description"
         >
@@ -213,154 +360,292 @@ export default function CareerAssistant() {
                   alt=""
                 />
               </span>
-              <div>
-                <p className={Styles.kicker}>CAREER KNOWLEDGE · RAG</p>
+              <div className={Styles.identityCopy}>
+                <p className={Styles.kicker}>PORTFOLIO INTELLIGENCE</p>
                 <h2 id="career-assistant-title">Ask my portfolio</h2>
+                <div className={Styles.headerMeta}>
+                  <span className={Styles.online}>
+                    <span className={Styles.statusDot} aria-hidden="true" />
+                    SYSTEM ONLINE
+                  </span>
+                  <span className={Styles.metaDivider} aria-hidden="true" />
+                  <span className={Styles.contextLabel}>CAREER KNOWLEDGE · RAG</span>
+                </div>
               </div>
             </div>
-            <button
-              className={Styles.closeButton}
-              type="button"
-              onClick={() => setIsOpen(false)}
-              aria-label="Close career assistant"
-            >
-              <X size={18} />
-            </button>
-            <p className={Styles.description} id="career-assistant-description">
+            <p className="sr-only" id="career-assistant-description">
               Ask about Naman’s career or chat about general topics.
             </p>
+            <div className={Styles.headerActions}>
+              {isExpanded && (
+                <button
+                  className={`${Styles.iconButton} ${Styles.newConversationButton}`}
+                  type="button"
+                  disabled={isSending}
+                  onClick={startNewConversation}
+                  aria-label="Start a new conversation"
+                  title="New conversation"
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  <span>NEW CHAT</span>
+                </button>
+              )}
+              {isExpanded ? (
+                <button
+                  className={Styles.iconButton}
+                  type="button"
+                  onClick={minimizeAssistant}
+                  aria-label="Minimize assistant"
+                  title="Minimize"
+                >
+                  <Minimize2 size={17} aria-hidden="true" />
+                </button>
+              ) : (
+                <button
+                  ref={expandButtonRef}
+                  className={Styles.iconButton}
+                  type="button"
+                  onClick={expandAssistant}
+                  aria-label="Expand assistant to full screen"
+                  title="Expand to full screen"
+                >
+                  <Maximize2 size={17} aria-hidden="true" />
+                </button>
+              )}
+              <button
+                className={Styles.iconButton}
+                type="button"
+                onClick={closeAssistant}
+                aria-label="Close career assistant"
+                title="Close assistant"
+              >
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
           </header>
 
-          <div className={Styles.transcript} aria-live="polite" aria-relevant="additions">
-            {messages.map((message) => (
-              <article
-                className={`${Styles.message} ${
-                  message.role === "user" ? Styles.userMessage : Styles.assistantMessage
-                }`}
-                key={message.id}
-              >
-                {message.role === "assistant" ? (
-                  <div className={Styles.markdown}>
-                    <ReactMarkdown>{message.content}</ReactMarkdown>
-                  </div>
-                ) : (
-                  <p>{message.content}</p>
-                )}
-                {message.sources && message.sources.length > 0 && (
-                  <div className={Styles.sources}>
-                    <span className={Styles.sourcesLabel}>SOURCES</span>
-                    {message.sources.map((source) => {
-                      const sectionId = CONTACT_SECTIONS.has(source.section)
-                        ? "contact"
-                        : EXPERIENCE_SECTIONS.has(source.section)
-                          ? "experience"
-                          : "work";
-
-                      return (
-                        <a
-                          className={Styles.source}
-                          href={`${import.meta.env.BASE_URL}#${sectionId}`}
-                          key={source.chunk_id}
-                        >
-                          <span>{source.project}</span>
-                          <small>{source.section}</small>
-                        </a>
-                      );
-                    })}
-                  </div>
-                )}
-              </article>
-            ))}
-
-            {messages.length === 1 && (
-              <div
-                className={Styles.suggestions}
-                role="group"
-                aria-label="Suggested questions"
-              >
-                {SUGGESTIONS.map((suggestion) => (
-                  <button
-                    className={Styles.suggestion}
-                    key={suggestion}
-                    type="button"
-                    disabled={isSending}
-                    onClick={() => void submitQuestion(suggestion)}
+          <div
+            className={Styles.transcript}
+            aria-live="polite"
+            aria-relevant="additions"
+          >
+            <div className={Styles.conversation}>
+              {isInitialConversation ? (
+                <section className={Styles.welcome} aria-label="Welcome">
+                  <p className={Styles.welcomeEyebrow}>
+                    A FIELD GUIDE TO THE WORK
+                  </p>
+                  <h1>Explore the engineering behind the work.</h1>
+                  <p className={Styles.welcomeCopy}>
+                    Ask about my projects, technical decisions, engineering
+                    experience and AI initiatives.
+                  </p>
+                  <div
+                    className={Styles.suggestions}
+                    role="group"
+                    aria-label="Suggested questions"
                   >
-                    {suggestion}
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </button>
-                ))}
-              </div>
-            )}
+                    <p className={Styles.suggestionsLabel}>
+                      EXPLORE MY EXPERIENCE
+                    </p>
+                    {SUGGESTIONS.map((suggestion) => (
+                      <button
+                        className={Styles.suggestion}
+                        key={suggestion}
+                        type="button"
+                        disabled={isSending}
+                        onClick={() => void submitQuestion(suggestion)}
+                      >
+                        <span>{suggestion}</span>
+                        <ArrowUpRight size={14} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                messages.map((message) => (
+                  <article
+                    className={`${Styles.message} ${
+                      message.role === "user"
+                        ? Styles.userMessage
+                        : Styles.assistantMessage
+                    }`}
+                    key={message.id}
+                  >
+                    {message.role === "assistant" ? (
+                      <>
+                        <div className={Styles.messageHeader}>
+                          <span className={Styles.assistantMark} aria-hidden="true">
+                            NB
+                          </span>
+                          <span className={Styles.messageIdentity}>
+                            PORTFOLIO INTELLIGENCE
+                          </span>
+                          <button
+                            className={Styles.copyButton}
+                            type="button"
+                            onClick={() => void copyResponse(message)}
+                            aria-label={
+                              copiedMessageId === message.id
+                                ? "Response copied"
+                                : "Copy response"
+                            }
+                            title={
+                              copiedMessageId === message.id
+                                ? "Copied"
+                                : "Copy response"
+                            }
+                          >
+                            {copiedMessageId === message.id ? (
+                              <Check size={14} aria-hidden="true" />
+                            ) : (
+                              <Copy size={14} aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                        <div className={Styles.markdown}>
+                          <ReactMarkdown>{message.content}</ReactMarkdown>
+                        </div>
+                        {copyErrorId === message.id && (
+                          <p className={Styles.copyError} role="status">
+                            Copy is unavailable in this browser.
+                          </p>
+                        )}
+                        {message.sources && message.sources.length > 0 && (
+                          <details className={Styles.sources}>
+                            <summary className={Styles.sourcesSummary}>
+                              <span className={Styles.sourcesLabel}>
+                                SOURCES
+                              </span>
+                              <span className={Styles.sourceCount}>
+                                {message.sources.length}
+                              </span>
+                              <span className={Styles.sourcesChevron} aria-hidden="true" />
+                            </summary>
+                            <div className={Styles.sourceList}>
+                              {message.sources.map((source) => {
+                                const sectionId = CONTACT_SECTIONS.has(
+                                  source.section,
+                                )
+                                  ? "contact"
+                                  : EXPERIENCE_SECTIONS.has(source.section)
+                                    ? "experience"
+                                    : "work";
 
-            {(isSending || requestStatus) && (
-              <div className={Styles.loading}>
-                <LatticeLoader
-                  status={isSending ? "working" : (requestStatus ?? "working")}
-                  label="Thinking"
-                  doneLabel="Answered"
-                  errorLabel="Request failed"
-                  pattern="orbit"
-                  grid={3}
-                  shape="round"
-                  color="#d3ef70"
-                  doneColor="#d3ef70"
-                  errorColor="#e8794f"
-                  cellSize={5}
-                  gap={2}
-                  fontSize={11}
-                  step={70}
-                  idleOpacity={0.2}
-                  glow
-                  glowColor="#d3ef70"
-                  showTimer
-                />
-              </div>
-            )}
-            <div ref={messagesEndRef} />
+                                return (
+                                  <a
+                                    className={Styles.source}
+                                    href={`${import.meta.env.BASE_URL}#${sectionId}`}
+                                    key={source.chunk_id}
+                                  >
+                                    <span>{source.project}</span>
+                                    <small>{source.section}</small>
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </details>
+                        )}
+                      </>
+                    ) : (
+                      <p>{message.content}</p>
+                    )}
+                  </article>
+                ))
+              )}
+
+              {isSending && (
+                <div className={Styles.loading} role="status" aria-label="Thinking">
+                  <LatticeLoader
+                    status="working"
+                    label="Thinking"
+                    doneLabel="Answered"
+                    errorLabel="Request failed"
+                    pattern="orbit"
+                    grid={3}
+                    shape="round"
+                    color="#c7e77c"
+                    doneColor="#c7e77c"
+                    errorColor="#f08070"
+                    cellSize={5}
+                    gap={2}
+                    fontSize={11}
+                    step={70}
+                    idleOpacity={0.2}
+                    glow
+                    glowColor="#c7e77c"
+                    showTimer
+                  />
+                </div>
+              )}
+              {requestStatus && requestStatus !== "working" && (
+                <p
+                  className={`${Styles.requestStatus} ${
+                    requestStatus === "error" ? Styles.requestError : ""
+                  }`}
+                  role="status"
+                >
+                  {requestStatus === "done"
+                    ? "RESPONSE RECEIVED"
+                    : "REQUEST FAILED"}
+                </p>
+              )}
+              <div ref={messagesEndRef} />
+            </div>
           </div>
 
-          <form className={Styles.composer} onSubmit={handleSubmit}>
-            <label className="sr-only" htmlFor="career-assistant-question">
-              Ask about my experience
-            </label>
-            <input
-              ref={inputRef}
-              id="career-assistant-question"
-              value={input}
-              maxLength={MAX_QUESTION_LENGTH}
-              onChange={(event) => setInput(event.target.value)}
-              placeholder="Ask about my work or anything else…"
-              autoComplete="off"
-              disabled={isSending}
-            />
-            <button
-              className={Styles.sendButton}
-              type="submit"
-              aria-label="Send question"
-              disabled={isSending || !input.trim()}
-            >
-              <Send size={16} />
-            </button>
-          </form>
-          <p className={Styles.disclaimer}>
-            Questions are logged for 90 days after email and phone redaction.
-            Please don’t share sensitive information. AI can make mistakes.
-          </p>
+          <div className={Styles.composerDock}>
+            <form className={Styles.composer} onSubmit={handleSubmit}>
+              <label
+                className="sr-only"
+                htmlFor="career-assistant-question"
+              >
+                Ask about my experience
+              </label>
+              <textarea
+                ref={inputRef}
+                id="career-assistant-question"
+                value={input}
+                maxLength={MAX_QUESTION_LENGTH}
+                onChange={(event) => setInput(event.target.value)}
+                onKeyDown={handleInputKeyDown}
+                placeholder="Ask about my work, projects or anything else..."
+                autoComplete="off"
+                rows={1}
+                disabled={isSending}
+              />
+              <button
+                className={Styles.sendButton}
+                type="submit"
+                aria-label="Send question"
+                disabled={isSending || !input.trim()}
+              >
+                <Send size={16} aria-hidden="true" />
+              </button>
+            </form>
+            <p className={Styles.disclaimer}>
+              Questions are logged for 90 days after email and phone redaction.
+              Please don’t share sensitive information. AI can make mistakes.
+            </p>
+          </div>
         </section>
       )}
 
-      <button
-        className={Styles.launcher}
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={isOpen ? "career-assistant-panel" : undefined}
-        aria-label={isOpen ? "Close career assistant" : "Ask my AI career assistant"}
-        onClick={() => setIsOpen((open) => !open)}
-      >
-        {isOpen ? <X size={20} /> : <MessageCircle size={20} />}
-        {!isOpen && <span>Ask my AI</span>}
-      </button>
+      {!isOpen && (
+        <button
+          ref={launcherRef}
+          className={Styles.launcher}
+          type="button"
+          aria-expanded={isOpen}
+          aria-controls={isOpen ? "career-assistant-panel" : undefined}
+          aria-label="Ask my AI career assistant"
+          onClick={openAssistant}
+        >
+          <span className={Styles.launcherDot} aria-hidden="true" />
+          <span>Ask my AI</span>
+          <ArrowUpRight size={15} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

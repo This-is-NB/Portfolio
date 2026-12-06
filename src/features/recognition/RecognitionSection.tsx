@@ -1,28 +1,33 @@
-import { ArrowUpRight } from "lucide-react";
 import Styles from "./RecognitionSection.module.scss";
 
 const recognition = [
-  { number: "01", title: "Engineering impact", detail: "Recognized for engineering performance & AI adoption, 2024–2026" },
-  { number: "02", title: "JPMC Gremmy Award", detail: "Fastest and most successful project go-live, 2023" },
-  { number: "03", title: "AWS DeepRacer India", detail: "2nd rank · represented JPMC at AWS Global Summit, 2023" },
-  { number: "04", title: "JPMC Code for Good", detail: "Winner · team leader, 2022" },
-  { number: "05", title: "Walmart Converge", detail: "Top 3 finalist, 2022" },
-  { number: "06", title: "IIT Guwahati TechExpo", detail: "Top 20 finalist, 2022" },
-  { number: "07", title: "TechGig Code Gladiator", detail: "Top finalist, 2022" },
-  { number: "08", title: "InterviewBit", detail: "Global leaderboard rank 460" },
+  { period: "2024–26", title: "Engineering impact", detail: "Recognized for engineering performance & AI adoption" },
+  { period: "2023", title: "JPMC Gremmy Award", detail: "Fastest and most successful project go-live" },
+  { period: "2023", title: "AWS DeepRacer India", detail: "2nd rank · represented JPMC at AWS Global Summit" },
+  { period: "2022", title: "JPMC Code for Good", detail: "Winner · team leader" },
+  { period: "2022", title: "Walmart Converge", detail: "Top 3 finalist" },
+  { period: "2022", title: "IIT Guwahati TechExpo", detail: "Top 20 finalist" },
+  { period: "2022", title: "TechGig Code Gladiator", detail: "Top finalist" },
+  { period: "Global", title: "InterviewBit", detail: "Leaderboard rank 460" },
 ];
 
 export default function RecognitionSection() {
   return (
     <section className={`recognition-section section-shell mx-auto ${Styles.section}`} aria-label="Recognition">
-      <p className="eyebrow section-kicker" data-reveal><span>04</span> OUTSIDE THE DAY JOB</p>
-      <div className="recognition-row">
+      <p className="eyebrow section-kicker" data-reveal><span>04</span> HONORS & MILESTONES</p>
+      <header className={Styles.intro} data-reveal>
+        <h2 className={Styles.heading}>Recognition for the work and the wins along the way.</h2>
+        <p className={Styles.summary}>A few milestones across engineering, team competitions, and global rankings.</p>
+      </header>
+      <div className={Styles.achievementList}>
         {recognition.map((item) => (
-          <div className={Styles.item} data-reveal key={item.number}>
-            <span className="recognition-icon">{item.number}</span>
-            <p><strong>{item.title}</strong><br />{item.detail}</p>
-            <ArrowUpRight aria-hidden="true" />
-          </div>
+          <article className={Styles.achievement} data-reveal key={`${item.period}-${item.title}`}>
+            <p className={Styles.period}>{item.period}</p>
+            <div className={Styles.achievementCopy}>
+              <h3 className={Styles.title}>{item.title}</h3>
+              <p className={Styles.detail}>{item.detail}</p>
+            </div>
+          </article>
         ))}
       </div>
     </section>

@@ -12,6 +12,12 @@
   opacity: 0;
 }
 
+:global(body.career-assistant-open) {
+  .canvas {
+    display: none;
+  }
+}
+
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   .canvas {
     display: none;
