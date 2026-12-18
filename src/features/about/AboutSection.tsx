@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDownToLine, ArrowUpRight, Braces, Code2, Database, Cloud, Network, ShieldCheck, BrainCircuit, PanelsTopLeft } from "lucide-react";
+import { ArrowDownToLine, ArrowUpRight, Braces, Code2, Database, Cloud, Network, ShieldCheck, BrainCircuit, PanelsTopLeft, Coffee, Boxes, GitBranch, Terminal, Globe, Cpu, TestTube2, Server, Workflow } from "lucide-react";
 import Styles from "./AboutSection.module.scss";
 
 const skillGroups = [
@@ -38,6 +38,24 @@ const skillGroups = [
 ];
 
 const skillIcons = [Braces, PanelsTopLeft, Code2, Database, Cloud, Network, ShieldCheck, BrainCircuit];
+const getSkillIcon = (skill: string) => {
+  const value = skill.toLowerCase();
+  if (value.includes("java")) return Coffee;
+  if (value.includes("python") || value.includes("ai") || value.includes("ml") || value.includes("rag") || value.includes("vision") || value.includes("nlp") || value.includes("opencv") || value.includes("yolo") || value.includes("cnn") || value.includes("ocr")) return BrainCircuit;
+  if (value.includes("mysql") || value.includes("postgres") || value.includes("mongo") || value.includes("aurora") || value.includes("sql") || value.includes("jdbc") || value.includes("hibernate") || value.includes("redis")) return Database;
+  if (value.includes("aws") || value.includes("cloud") || value.includes("s3") || value.includes("lambda") || value.includes("rds") || value.includes("terraform")) return Cloud;
+  if (value.includes("docker") || value.includes("container")) return Boxes;
+  if (value.includes("git") || value.includes("ci/cd") || value.includes("jenkins")) return GitBranch;
+  if (value.includes("spring") || value.includes("api") || value.includes("webflux") || value.includes("webclient") || value.includes("fastapi") || value.includes("flask") || value.includes("rest")) return Server;
+  if (value.includes("react") || value.includes("angular") || value.includes("html") || value.includes("css") || value.includes("frontend") || value.includes("zustand") || value.includes("query")) return PanelsTopLeft;
+  if (value.includes("microservice") || value.includes("architecture") || value.includes("workflow") || value.includes("camunda") || value.includes("bpmn") || value.includes("automation")) return Workflow;
+  if (value.includes("test") || value.includes("junit") || value.includes("mockito") || value.includes("jest")) return TestTube2;
+  if (value.includes("security") || value.includes("rbac") || value.includes("audit")) return ShieldCheck;
+  if (value.includes("socket") || value.includes("celery") || value.includes("queue") || value.includes("streamlit") || value.includes("pyqt") || value.includes("transcribe")) return Cpu;
+  if (value.includes("c/c++") || value.includes("javascript") || value.includes("typescript") || value.includes("python") || value.includes("code")) return Terminal;
+  if (value.includes("postman") || value.includes("intellij")) return Globe;
+  return Code2;
+};
 const skillEvidence = [
   { label: "See the performance project", href: "#project-performance" },
   { label: "See the workflow platform", href: "#project-workflow" },
@@ -142,6 +160,21 @@ export function SkillsSection() {
         </div>
         <div className={Styles.skillTree}>
           <div className={Styles.treeHeader}><span>CAPABILITY INDEX</span><span>SELECT A DISCIPLINE TO EXPLORE </span></div>
+          <div className={Styles.treeDetail} id="skill-detail" aria-live="polite">
+            <div className={Styles.treeDetailIntro}>
+              <p className={Styles.treeDetailLabel}>DISCIPLINE / {String(activeSkill + 1).padStart(2, "0")}</p>
+              <h4>{selected.name}</h4>
+              <p>{skillDescriptions[activeSkill]}</p>
+              <a href={skillEvidence[activeSkill].href}>{skillEvidence[activeSkill].label} <ArrowUpRight aria-hidden="true" /></a>
+            </div>
+            <div className={Styles.treeInventory}>
+              <div className={Styles.inventoryHeader}><span>SKILL INVENTORY</span><span>{selected.skills.length} ITEMS</span></div>
+              <ul>{selected.skills.map((skill, index) => {
+                const Icon = getSkillIcon(skill);
+                return <li key={skill}><Icon aria-hidden="true" /><span>{String(index + 1).padStart(2, "0")}</span>{skill}</li>;
+              })}</ul>
+            </div>
+          </div>
           <div className={Styles.treeGrid} aria-label="Skill disciplines">
             {skillGroups.map((group, index) => {
               const Icon = skillIcons[index];
@@ -153,18 +186,6 @@ export function SkillsSection() {
                 <span className={Styles.treeCount}>{group.skills.length} SKILLS <ArrowUpRight aria-hidden="true" /></span>
               </button>;
             })}
-          </div>
-          <div className={Styles.treeDetail} id="skill-detail" aria-live="polite">
-            <div className={Styles.treeDetailIntro}>
-              <p className={Styles.treeDetailLabel}>DISCIPLINE / {String(activeSkill + 1).padStart(2, "0")}</p>
-              <h4>{selected.name}</h4>
-              <p>{skillDescriptions[activeSkill]}</p>
-              <a href={skillEvidence[activeSkill].href}>{skillEvidence[activeSkill].label} <ArrowUpRight aria-hidden="true" /></a>
-            </div>
-            <div className={Styles.treeInventory}>
-              <div className={Styles.inventoryHeader}><span>SKILL INVENTORY</span><span>{selected.skills.length} ITEMS</span></div>
-              <ul>{selected.skills.map((skill, index) => <li key={skill}><span>{String(index + 1).padStart(2, "0")}</span>{skill}</li>)}</ul>
-            </div>
           </div>
         </div>
         <div className={Styles.playerStats} id="player-stats">

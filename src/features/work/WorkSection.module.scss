@@ -533,6 +533,15 @@
   button {white-space:nowrap;flex:none}
   button[aria-label] {width:44px;padding:0}
 }
+.railButton {
+  width:44px;
+  padding:0;
+
+  &:disabled {
+    cursor:not-allowed;
+    opacity:.38;
+  }
+}
 .rail,.grid {
   position:relative;display:grid;gap:24px;scroll-margin-top:40px;
   button:focus-visible {outline:2px solid #d1baff;outline-offset:-2px}

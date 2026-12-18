@@ -97,7 +97,10 @@
 .treeDetailLabel, .inventoryHeader { color: #baacd0; font: 9px var(--mono); letter-spacing: .12em; }
 .inventoryHeader { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid #ffffff24; }
 .treeInventory ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
-.treeInventory li { display: flex; gap: 9px; align-items: center; padding: 9px 11px; border: 1px solid #ffffff21; border-radius: 7px; color: #e9e6ec; background: #ffffff08; font-size: 11px; line-height: 1.4; span { color: #a998ba; font: 9px var(--mono); } }
+.treeInventory li { display: flex; gap: 8px; align-items: center; padding: 9px 11px; border: 1px solid #ffffff21; border-radius: 7px; color: #e9e6ec; background: #ffffff08; font-size: 11px; line-height: 1.4;
+  > svg { flex: none; width: 13px; height: 13px; color: #c7b1e7; stroke-width: 1.7; }
+  span { color: #a998ba; font: 9px var(--mono); }
+}
 .radarDisclosure { margin-top: 16px; border: 1px solid #ffffff20; border-radius: 16px; overflow: hidden; background: #08080a;
   > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px; color: #eeeaf2; font-size: 12px; font-weight: 600; list-style: none; cursor: pointer; }
   > summary::-webkit-details-marker { display: none; }

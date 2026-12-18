@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronDown, Pause, Play, X, MessageCircle } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Pause, Play, X, MessageCircle } from "lucide-react";
 import { projects, type Project } from "./data/projects";
 import Styles from "./WorkSection.module.scss";
 
@@ -30,6 +30,24 @@ export default function WorkSection({ onAsk }: { onAsk: (question: string) => vo
   const [all, setAll] = useState(false);
   const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [visible, setVisible] = useState(false);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+
+  function updateRailButtons() {
+    const track = rail.current;
+    if (!track || all) return;
+    setCanScrollLeft(track.scrollLeft > 2);
+    setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 2);
+  }
+
+  function scrollProjects(direction: -1 | 1) {
+    const track = rail.current;
+    if (!track) return;
+    track.scrollBy({
+      left: direction * Math.max(track.clientWidth * 0.82, 280),
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+    });
+  }
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
@@ -68,6 +86,13 @@ export default function WorkSection({ onAsk }: { onAsk: (question: string) => vo
     return () => clearInterval(timer);
   }, [visible, paused, selected, all]);
 
+  useEffect(() => {
+    if (all) return;
+    updateRailButtons();
+    window.addEventListener("resize", updateRailButtons);
+    return () => window.removeEventListener("resize", updateRailButtons);
+  }, [all, visible]);
+
   function close() {
     setSelected(null);
     if (/^#(case|project)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
@@ -91,13 +116,23 @@ export default function WorkSection({ onAsk }: { onAsk: (question: string) => vo
             <ChevronDown aria-hidden="true"/>
           </label>
           <button onClick={() => setAll(!all)} data-quest="browse">{all ? "Timeline" : "Show all " + projects.length}</button>
+          {!all && <>
+            <button className={Styles.railButton} aria-label="Previous projects" disabled={!canScrollLeft}
+              onClick={() => scrollProjects(-1)}>
+              <ChevronLeft aria-hidden="true"/>
+            </button>
+            <button className={Styles.railButton} aria-label="Next projects" disabled={!canScrollRight}
+              onClick={() => scrollProjects(1)}>
+              <ChevronRight aria-hidden="true"/>
+            </button>
+          </>}
           {!all && <button aria-label={paused ? "Play timeline" : "Pause timeline"} onClick={() => setPaused(!paused)}>
             {paused ? <Play/> : <Pause/>}
           </button>}
         </div>
       </div>
       <div id="work-browser" ref={rail} className={all ? Styles.grid : Styles.rail}
-        onTouchMove={() => setPaused(true)}>
+        onScroll={updateRailButtons} onTouchMove={() => setPaused(true)}>
         {projects.map(p => <button key={p.kind} className={Styles.entry} data-quest="report"
           aria-haspopup="dialog" onClick={() => setSelected(p)}>
           <small>{p.number} / {p.category}</small>
