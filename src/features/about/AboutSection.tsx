@@ -9,7 +9,7 @@ const skillGroups = [
   },
   {
     name: "FRONTEND",
-    skills: ["React", "Angular", "React Query", "Zustand", "HTML/CSS"],
+    skills: ["JavaScript", "TypeScript", "React", "Angular", "React Query", "Zustand", "HTML/CSS"],
   },
   {
     name: "BACKEND",

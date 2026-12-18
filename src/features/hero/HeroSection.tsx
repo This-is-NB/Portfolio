@@ -205,7 +205,7 @@ export default function HeroSection() {
           building <span>better systems.</span>
         </p>
         <p className={`hero-intro ${Styles.copyLine}`}>
-          Software engineer at JPMorgan Chase. I helped reduce a production data-processing workflow from 15–16 hours to 2–3 minutes.
+          Software engineer at JPMorgan Chase, turning complex enterprise systems into faster, more reliable experiences. I re-engineered a production workflow from 15–16 hours to 2–3 minutes.
         </p>
         <div className={`hero-actions ${Styles.actions}`}>
           <a className="button button-dark" href="#work">
