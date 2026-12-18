@@ -2,17 +2,31 @@
   position: relative;
   isolation: isolate;
   perspective: 1000px;
-  min-height: 760px;
+  min-height: 0;
   align-content: start;
+  row-gap: 0;
+}
+
+.aboutCard {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+  overflow: hidden;
+  border-top: 1px solid #ffffff2a;
+  border-bottom: 1px solid #ffffff20;
+  background: #050505ed;
 }
 
 .intro {
   position: relative;
   z-index: 1;
+  padding: clamp(28px, 4vw, 56px);
+
+  h2 { max-width: 680px; font-size: clamp(34px, 3.3vw, 48px); line-height: 1.08; }
 
   h2 span {
     display: inline-block;
-    background: linear-gradient(110deg, #a9a0ac, #f3d9df);
+    background: linear-gradient(110deg, #a3a3a3, #dfdfdf);
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -39,54 +53,157 @@
   position: relative;
   z-index: 1;
   transform-style: preserve-3d;
+  align-self: stretch;
+  padding: clamp(28px, 4vw, 56px);
+  border-left: 1px solid #ffffff1c;
+  background: #ffffff05;
+
+  :global(.education-item) { padding: 18px 0 22px; border-top: 1px solid #ffffff24; }
+  :global(.education-item h3) { max-width: 360px; font-size: 18px; line-height: 1.35; }
+  :global(.education-item p) { max-width: 360px; font-size: 12px; line-height: 1.7; }
 }
 
 .resumeLink {
   margin-right: 20px;
 }
 
-.skillBackdrop {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
+.skills {
+  grid-column: 1 / -1;
+  margin-block: 70px 90px;
+  padding-top: 38px;
+  border-top: 1px solid #ffffff24;
+}
 
-  &::after {
-    position: absolute;
-    z-index: 1;
-    inset: 0;
-    background:
-      linear-gradient(90deg, #100b1075 0%, #100b1040 34%, #100b100d 70%, #100b1018 100%),
-      linear-gradient(0deg, #100b1042 0%, transparent 35%, #100b102e 100%);
-    content: "";
+.skillsHeading {
+  display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 32px;
+  h3 { margin: 0; color: #ececec; font: 700 clamp(36px, 5vw, 64px)/1.05 var(--display); letter-spacing: -.065em; }
+  h3 span { color: var(--lime); }
+  > p { max-width: 230px; margin: 0 0 4px; color: #a7a7a7; font-size: 12px; line-height: 1.7; }
+}
+.skillTree { overflow: hidden; border: 1px solid #ffffff25; border-radius: 20px; background: #09090c; }
+.treeHeader { display: flex; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid #ffffff1a; color: #bab4c2; font: 9px var(--mono); letter-spacing: .11em; span:last-child { color: #8e8996; } }
+.treeGrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+.treeNode { display: flex; flex-direction: column; align-items: stretch; min-height: 150px; padding: 18px; border: 1px solid #ffffff14; border-radius: 12px; color: #e8e7eb; background: #ffffff06; text-align: left; cursor: pointer; transition: border-color .2s, background .2s, transform .2s;
+  &:hover { transform: translateY(-2px); border-color: #bda7de66; background: #b18bdb0d; }
+  &:focus-visible { outline: 2px solid #ded0fa; outline-offset: -3px; }
+  strong { font: 700 11px/1.4 var(--display); letter-spacing: .04em; }
+}
+.treeNodeActive { border-color: #c0a8e6a0; background: linear-gradient(145deg, #ac8ae522, #ffffff06); box-shadow: inset 0 0 28px #a47cd90d; }
+.treeNodeTop { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; color: #c9b5e7; font: 9px var(--mono); svg { width: 20px; height: 20px; stroke-width: 1.5; } }
+.treePreview { display: block; margin: 8px 0 15px; color: #9d99a5; font-size: 11px; line-height: 1.5; }
+.treeCount { display: flex; justify-content: space-between; align-items: center; margin-top: auto; color: #ae9cbf; font: 9px var(--mono); letter-spacing: .08em; svg { width: 14px; height: 14px; } }
+.treeDetail { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(28px, 5vw, 70px); padding: clamp(24px, 4vw, 42px); border-top: 1px solid #ffffff20; background: radial-gradient(ellipse at 100% 0%, #8d69c122, transparent 55%), #101012; }
+.treeDetailIntro { min-width: 0; h4 { margin: 10px 0 12px; color: #f4f1f6; font: 700 clamp(24px, 2.8vw, 36px)/1.1 var(--display); letter-spacing: -.05em; overflow-wrap: anywhere; } > p:not(.treeDetailLabel) { max-width: 300px; color: #aaa6b0; font-size: 12px; line-height: 1.7; } a { display: inline-flex; align-items: center; gap: 8px; margin-top: 15px; color: #cfbae7; font-size: 11px; font-weight: 600; } a:hover { color: #fff; } a:focus-visible { outline: 2px solid #e0cffb; outline-offset: 4px; } a svg { width: 14px; height: 14px; } }
+.treeDetailLabel, .inventoryHeader { color: #baacd0; font: 9px var(--mono); letter-spacing: .12em; }
+.inventoryHeader { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 13px; border-bottom: 1px solid #ffffff24; }
+.treeInventory ul { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.treeInventory li { display: flex; gap: 9px; align-items: center; padding: 9px 11px; border: 1px solid #ffffff21; border-radius: 7px; color: #e9e6ec; background: #ffffff08; font-size: 11px; line-height: 1.4; span { color: #a998ba; font: 9px var(--mono); } }
+.radarDisclosure { margin-top: 16px; border: 1px solid #ffffff20; border-radius: 16px; overflow: hidden; background: #08080a;
+  > summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 24px; color: #eeeaf2; font-size: 12px; font-weight: 600; list-style: none; cursor: pointer; }
+  > summary::-webkit-details-marker { display: none; }
+  > summary:focus-visible { outline: 2px solid #d9c4f8; outline-offset: -3px; }
+  > summary > svg { flex: none; width: 17px; height: 17px; transition: transform .2s; }
+  &[open] > summary > svg { transform: rotate(180deg); }
+  .radarCard { margin: 0; border: 0; border-top: 1px solid #ffffff20; border-radius: 0; box-shadow: none; }
+}
+.radarSummaryLabel { display: block; margin-bottom: 6px; color: #a99cb6; font: 9px var(--mono); letter-spacing: .12em; }
+
+.radarCard {
+  overflow: hidden; margin-bottom: 26px; border: 1px solid #ffffff25; border-radius: 26px;
+  background: radial-gradient(ellipse at 78% 50%, #6841b62a, transparent 44%), #08080a;
+  box-shadow: 0 24px 80px #000, inset 0 1px #ffffff0d;
+}
+.radarHeader { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 21px 28px; border-bottom: 1px solid #ffffff1a; }
+.playerIdentity { display: flex; align-items: center; gap: 12px;
+  img { width: 42px; height: 42px; object-fit: cover; border-radius: 50%; border: 1px solid #ffffff45; }
+  div { display: grid; gap: 5px; }
+  span { color: #929299; font: 9px var(--mono); letter-spacing: .12em; }
+  strong { color: #f5f5f7; font: 700 12px var(--display); letter-spacing: .08em; }
+}
+.radarStatus { display: flex; align-items: center; gap: 8px; color: #b2b2ba; font: 9px var(--mono); letter-spacing: .08em;
+  i { width: 6px; height: 6px; border-radius: 50%; background: #c5adff; box-shadow: 0 0 12px #a77dff; }
+}
+.radarContent { display: grid; grid-template-columns: .85fr 1.15fr; align-items: center; min-height: 440px; }
+.radarIntro { padding: 38px 0 42px 40px;
+  h4 { margin: 0; color: #f6f6f8; font: 700 clamp(29px, 3.3vw, 44px)/1.1 var(--display); letter-spacing: -.055em; }
+  h4 span { color: #929299; }
+  > p:not(.radarEyebrow) { max-width: 300px; margin: 16px 0 24px; color: #aaaab3; font-size: 13px; line-height: 1.7; }
+}
+.radarEyebrow { margin: 0 0 18px; color: #c5b2ff; font: 9px var(--mono); letter-spacing: .14em; }
+.profileButtons { display: flex; flex-wrap: wrap; gap: 7px;
+  button { padding: 10px 14px; border: 1px solid #ffffff26; border-radius: 99px; color: #b8b8c0; background: #ffffff08; font-size: 11px; transition: border-color .2s, color .2s, box-shadow .2s;
+    &:hover, &[aria-pressed="true"] { color: #fff; border-color: #b69aff; background: #a57dff20; box-shadow: 0 0 20px #a575ff30; }
+    &:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   }
 }
-
-.skillWall {
-  --dw-height: 100%;
-  position: absolute;
-  inset: 0;
-  opacity: 1;
+.profileInfo { margin-top: 28px; padding-left: 15px; border-left: 2px solid #ac8aff;
+  span { display: block; margin-bottom: 7px; color: #92929b; font: 9px var(--mono); letter-spacing: .1em; }
+  strong { color: #eeeef2; font-size: 13px; }
+  p { max-width: 300px; margin: 5px 0 0; color: #aaaab3; font-size: 12px; line-height: 1.6; }
 }
-
-.skillBackdropLabel {
-  position: absolute;
-  z-index: 2;
-  right: 4%;
-  bottom: 28px;
-  margin: 0;
-  color: #d3c4d0;
-  font-size: 9px;
-  text-shadow: 0 1px 12px #100b10;
+.fieldDetails { margin-top: 24px;
+  > span { color: #c8b5ff; font: 9px var(--mono); letter-spacing: .1em; }
+  > p { margin: 8px 0 12px; color: #a8a8b0; font-size: 11px; line-height: 1.6; }
+  ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  li { padding: 6px 9px; border: 1px solid #ffffff26; border-radius: 20px; color: #e8e8ed; background: #ffffff09; font-size: 10px; }
 }
+.fieldButtons { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 0 auto 14px; max-width: 460px;
+  button { border: 1px solid #ffffff20; border-radius: 99px; padding: 7px 10px; color: #aaaab3; background: #ffffff08; font-size: 10px;
+    &:hover, &[aria-pressed="true"] { color: #fff; border-color: #ae8cff; background: #a77fff25; box-shadow: 0 0 12px #9c6dff30; }
+    &:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  }
+}
+.radarVisual { padding: 10px 20px 28px; text-align: center;
+  svg { display: block; width: min(100%, 460px); margin: 0 auto; overflow: visible; }
+  > p { margin: 0; color: #8e8e99; font-size: 10px; line-height: 1.5; }
+}
+.radarGrid { fill: none; stroke: #ffffff25; stroke-width: 1; }
+.radarShape { fill: #a27aff18; stroke: #bda6ff; stroke-width: 1.8; filter: drop-shadow(0 0 7px #9c6dff88); transform-origin: 200px 200px; animation: radarReveal .45s ease-out both; }
+@keyframes radarReveal { from { opacity: .2; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
+.radarNode { fill: #66666e; }
+.radarNodeActive { fill: #d4c4ff; filter: drop-shadow(0 0 5px #a579ff); }
+.radarLabel, .radarLabelActive { fill: #898991; font: 10px var(--display); }
+.radarLabelActive { fill: #f1ecff; font-weight: 700; }
+
+.skillShowcase { display: grid; grid-template-columns: minmax(220px, .8fr) minmax(0, 1.5fr); border: 1px solid #ffffff2b; border-radius: 24px; overflow: hidden; background: #121212; }
+.skillNav {
+  display: flex; flex-direction: column; padding: 12px; border-right: 1px solid #ffffff24;
+  button {
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 50px; padding: 12px 14px; border-radius: 10px;
+    border: 0; border-bottom: 1px solid #ffffff10; color: #9f9f9f; background: transparent;
+    text-align: left; font: 10px/1.4 var(--mono); letter-spacing: .035em; transition: color .25s, background .25s;
+    svg { width: 15px; height: 15px; margin-left: auto; opacity: 0; transform: translate(-4px, 4px); transition: opacity .25s, transform .25s; }
+    &:hover, &.skillActive { color: #151515; background: var(--lime); }
+    &:hover svg, &.skillActive svg { opacity: 1; transform: none; }
+    &:focus-visible { outline: 2px solid #ffffff; outline-offset: -3px; }
+  }
+}
+.skillNumber { opacity: .55; font-size: 9px; }
+.skillPanel {
+  display: flex; flex-direction: column; min-height: 425px; overflow: hidden; position: relative;
+  background: radial-gradient(ellipse at 85% 22%, #7954c844, transparent 48%), linear-gradient(135deg, #1b1b1b, #131313 75%);
+}
+.panelTop, .panelFooter { display: flex; justify-content: space-between; gap: 12px; color: #bbbbbb; font: 9px var(--mono); letter-spacing: .1em; }
+.panelTop { margin: 25px 30px 0; padding-bottom: 18px; border-bottom: 1px solid #ffffff24; }
+.panelBody { position: relative; flex: 1; padding: 48px 30px 36px; animation: skillEnter .35s ease both; }
+.panelIndex { position: absolute; top: 15px; right: 18px; color: #ffffff09; font: 700 clamp(100px, 14vw, 180px)/1 var(--display); letter-spacing: -.1em; pointer-events: none; }
+.panelLabel { position: relative; margin: 0 0 12px; color: var(--lime); font: 9px var(--mono); letter-spacing: .13em; }
+.panelBody h4 { position: relative; max-width: 570px; margin: 0; color: #f3f3f3; font: 700 clamp(26px, 3.4vw, 46px)/1.1 var(--display); letter-spacing: -.055em; overflow-wrap: anywhere; }
+.panelDescription { position: relative; max-width: 400px; margin: 15px 0 28px; color: #bcbcbc; font-size: 13px; line-height: 1.7; }
+.panelBody ul { position: relative; display: flex; flex-wrap: wrap; gap: 9px; margin: 0; padding: 0; list-style: none; }
+.panelBody li { padding: 9px 12px; border: 1px solid #ffffff35; border-radius: 100px; color: #ebebeb; background: #ffffff0a; font-size: 11px; line-height: 1.2; }
+.panelFooter { align-items: center; margin: 0 30px 23px; padding-top: 15px; border-top: 1px solid #ffffff24; }
+.panelFooter span:last-child { color: var(--lime); font-size: 22px; }
+@keyframes skillEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 .earlierEducation {
-  margin-top: 15px;
+  margin-top: 0;
+  padding-top: 18px;
+  border-top: 1px solid #ffffff1c;
 
   p {
     margin-bottom: 6px;
-    color: #9c99a2;
+    color: #9a9a9a;
     font-size: 10px;
     line-height: 1.6;
   }
@@ -97,7 +214,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intro > a { transition-duration: .01ms; }
+  .intro > a, .skillNav button { transition-duration: .01ms; }
+  .panelBody, .radarShape { animation: none; }
+  .treeNode, .radarDisclosure > summary > svg { transition: none; }
 }
 
 @media (max-width: 680px) {
@@ -105,12 +224,39 @@
     min-height: 0;
   }
 
-  .skillWall {
-    opacity: 0.92;
-  }
+  .treeGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .treeNode { min-height: 140px; padding: 14px; }
+  .treeHeader span:last-child { display: none; }
+  .treeDetail { grid-template-columns: 1fr; }
+  .aboutCard { grid-template-columns: 1fr; }
+  .details { border-left: 0; border-top: 1px solid #ffffff1c; }
+  .skills { margin-top: 44px; }
+  .skillsHeading { display: block; }
+  .skillsHeading > p { margin-top: 14px; }
+  .radarHeader { padding: 18px; }
+  .radarStatus { font-size: 0; }
+  .radarContent { display: flex; flex-direction: column; align-items: stretch; }
+  .radarIntro { padding: 30px 22px 0; }
+  .radarVisual { padding: 5px 8px 26px; }
+  .skillShowcase { display: flex; flex-direction: column; }
+  .skillNav { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid #ffffff24; }
+  .skillNav button { flex: 0 0 auto; width: auto; min-height: 44px; white-space: nowrap; }
+  .skillNav button svg { display: none; }
+  .skillPanel { min-height: 360px; }
+  .panelBody { padding: 38px 22px 30px; }
+  .panelTop { margin: 22px 22px 0; }
+  .panelFooter { margin: 0 22px 20px; }
+}
 
-  .skillBackdropLabel {
-    right: 20px;
-    bottom: 22px;
-  }
+.playerStats { margin-top: 72px; }
+.statsHeading { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px;
+  h3 { margin: 0; color: #f2f0f5; font: 700 clamp(34px, 4vw, 54px)/1.05 var(--display); letter-spacing: -.06em; }
+  h3 span { color: #a99abf; }
+  > p { max-width: 230px; margin: 0 0 4px; color: #aaa6b0; font-size: 12px; line-height: 1.7; }
+}
+@media (max-width: 680px) {
+  .intro.intro { margin-bottom: 0; }
+  .playerStats { margin-top: 48px; }
+  .statsHeading { display: block; }
+  .statsHeading > p { margin-top: 14px; }
 }

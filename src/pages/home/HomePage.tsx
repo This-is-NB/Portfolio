@@ -11,7 +11,7 @@ import HeroSection from "../../features/hero/HeroSection";
 import PrinciplesSection from "../../features/principles/PrinciplesSection";
 import WorkSection from "../../features/work/WorkSection";
 import ExperienceSection from "../../features/experience/ExperienceSection";
-import AboutSection from "../../features/about/AboutSection";
+import AboutSection, { SkillsSection } from "../../features/about/AboutSection";
 import RecognitionSection from "../../features/recognition/RecognitionSection";
 import ContactSection from "../../features/contact/ContactSection";
 import PortraitCardSection from "../../features/portrait-card/PortraitCardSection";
@@ -28,6 +28,7 @@ export default function HomePage() {
   const pageRef = useRef<HTMLDivElement>(null);
   const companionLauncher = useRef<HTMLButtonElement>(null);
   const [companionOpen, setCompanionOpen] = useState(false);
+  const [assistantRequest, setAssistantRequest] = useState<{ question: string } | null>(null);
 
   useGSAP(
     () => {
@@ -65,9 +66,10 @@ export default function HomePage() {
 
   return (
     <div className={Styles.page} ref={pageRef}>
+      <a className={Styles.skipLink} href="#main-content">Skip to main content</a>
       <div className={Styles.background} aria-hidden="true">
         <LetterGlitch
-          glitchColors={["#eab3be", "#ff806b", "#f3f0e9"]}
+          glitchColors={["#ffffff", "#aaaab3", "#bda1ff"]}
           glitchAmount={0.5}
           speed={1}
           flow={0.5}
@@ -90,19 +92,22 @@ export default function HomePage() {
       <div className={Styles.content}>
         <SiteHeader />
         <main id="top">
+          <span id="main-content" tabIndex={-1} />
           <HeroSection />
           <PrinciplesSection />
-          <WorkSection />
+          <WorkSection onAsk={(question) => setAssistantRequest({ question })} />
           <ExperienceSection />
-          <AboutSection />
+          <SkillsSection />
           <RecognitionSection />
+          <AboutSection />
           <ContactSection />
           <PortraitCardSection />
         </main>
         <SiteFooter />
       </div>
+      {createPortal(<>
       <GlowCursor
-        color="var(--lime)"
+        color="#b59aff"
         intensity={0.8}
         trailWidth={3}
         linger={1.4}
@@ -113,14 +118,15 @@ export default function HomePage() {
         style={{
           position: "fixed",
           inset: 0,
-          zIndex: 101,
+          zIndex: 9998,
           width: "100vw",
           height: "100vh",
           pointerEvents: "none",
         }}
       />
       <ScorpionCursor />
-      <CareerAssistant />
+      </>, document.body)}
+      <CareerAssistant request={assistantRequest} />
       {createPortal(
         companionOpen ? (
           <Suspense fallback={<div className={CompanionStyles.launcher} role="status">Loading Mini Naman…</div>}>
@@ -131,13 +137,15 @@ export default function HomePage() {
           </Suspense>
         ) : (
           <button
+            id="summon"
+            data-quest="summon"
             ref={companionLauncher}
             className={CompanionStyles.launcher}
             type="button"
             onClick={() => setCompanionOpen(true)}
           >
-            <img src={`${import.meta.env.BASE_URL}naman-avatar.png`} alt="" />
-            Meet Mini Naman
+            <img src={`${import.meta.env.BASE_URL}Naman_Calm/shime1.png`} alt="" />
+            Summon Mini Naman
           </button>
         ),
         document.body,

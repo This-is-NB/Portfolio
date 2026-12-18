@@ -1,0 +1,123 @@
+﻿html:has(.realm) { scroll-padding-top: 105px; }
+.realm {
+  --edge: #ac82ee59;
+  --lit: #d5adff;
+  background: #080711;
+  color: #faf7ff;
+  font: 16px/1.55 "Segoe UI",sans-serif;
+  &, * { cursor: auto !important; }
+  button,select {color:inherit;background:transparent;border:0;padding:0;font-family:inherit}
+  .tracker {padding:6px 0}
+  :is(a,button,select), :is(a,button) * { cursor:pointer !important; }
+  :focus-visible {outline:2px solid white;outline-offset:3px}
+  a:hover,button:hover {color:var(--lit);text-shadow:0 0 12px #ba6eff}
+  svg {width:18px;height:18px;flex:none}
+  small, header, strong, .actions, .report button {
+    font: 600 11px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  }
+  small {display:block;color:var(--lit)}
+  h1,h2,h3,h4,.sigil {font:400 clamp(38px,5vw,86px)/1.05 Georgia,serif;margin:12px 0;text-wrap:balance}
+  h1,h2 {text-transform:uppercase;letter-spacing:.035em;text-shadow:0 0 20px #dec9ff52}
+  h1 {font-size:clamp(54px,6.5vw,130px);line-height:.93}
+  h3 {font-size:clamp(30px,4vw,68px)}
+  h4 {font-size:24px}
+  p {color:#c8c3d9;margin:14px 0 24px;max-width:56ch}
+  header,nav,.tracker,.actions,.actions a,.controls,.notice>div,dialog a {display:flex;align-items:center;gap:16px}
+  header {
+    position:fixed;inset:0 0 auto;z-index:10;justify-content:space-between;
+    padding:0 4vw;height:74px;background:#070610ed;backdrop-filter:blur(16px);border-bottom:1px solid var(--edge);
+  }
+  .sigil {font-size:30px;letter-spacing:-.14em;text-shadow:0 0 14px #b374ff;margin:0}
+  nav {gap:2vw}
+  .tracker {gap:8px;letter-spacing:.03em;text-transform:uppercase;color:#ead9ff}
+  progress {display:block;appearance:none;width:100%;height:4px;margin-top:5px;background:#35294c}
+  progress::-webkit-progress-bar {background:#35294c}
+  progress::-webkit-progress-value {background:#c697ff;box-shadow:0 0 12px #b765ff;transition:width .6s}
+  .classic,.actions a,.controls button,.report button,select {
+    padding:10px 16px;border:1px solid var(--edge);border-radius:5px;background:#100e1c;
+  }
+  main {padding-top:74px;overflow:hidden}
+  section {padding:clamp(48px,6vw,108px) 8vw;border-bottom:1px solid var(--edge);background:radial-gradient(ellipse at 30% 50%,#27184266,transparent 68%)}
+  #gate {position:relative;isolation:isolate;min-height:47vw;display:flex;align-items:center;padding-block:4vw;background:#090911}
+  .gateArt {position:absolute;inset:0;z-index:-1;background:url("../../../Neon Portal Developer Portfolio-1.png") right center/cover;
+    mask-image:linear-gradient(90deg,transparent 42%,black 58%),linear-gradient(black 85%,transparent 97%);mask-composite:intersect; }
+  .gateArt::after {content:"";position:absolute;inset:0;background:radial-gradient(circle at 79% 42%,#d693ff47,transparent 23%),linear-gradient(transparent 84%,#090911);animation:breathe 4s ease-in-out infinite alternate}
+  em {color:#b471ff;font-style:normal}
+  strong {display:inline-block;border-bottom:1px solid var(--edge);padding:0 0 12px;letter-spacing:.33em}
+  .heroText {animation:enter .85s ease-out;max-width:36vw}
+  .heroText p {max-width:33ch}
+  .actions {flex-wrap:wrap;gap:12px}
+  .actions a:first-child,.wheel button[aria-pressed=true] {border-color:#d49aff;background:#2b1046;box-shadow:0 0 18px #9a33ff85,inset 0 0 12px #c39aff45}
+  .atlas,.history,.codex {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4vw;margin-top:36px}
+  .scene {aspect-ratio:1.65;background:url("../../../Naman Bansal’s Dungeon Archives-3.png") no-repeat;background-size:680% auto;mask-image:radial-gradient(ellipse,black 46%,transparent 72%);animation:enter .65s ease-out}
+  .report button {display:block;margin-top:20px}
+  .report a,.codex a {color:var(--lit)}
+  .controls {justify-content:center;margin-top:32px}
+  select {min-width:0;width:360px;text-overflow:ellipsis}
+  .wheel {position:relative;aspect-ratio:1;width:min(100%,530px);margin:auto;border-radius:50%;background:repeating-radial-gradient(circle,#9e66ff66 0 1px,transparent 2px 18%),repeating-conic-gradient(from -0.2deg,#a76bff99 0 .4deg,transparent .5deg 60deg)}
+  .wheel::before {content:"";position:absolute;inset:34%;border-radius:50%;background:url("../../../Ability Codex_ Shadow Skill Tree.png") 51.2% 47% / 1000% auto;box-shadow:0 0 36px #9d57ff;animation:breathe 2s infinite alternate}
+  .wheel button {position:absolute;transform:translate(-50%,-50%);background:#100d20;padding:14px 8px;width:clamp(82px,9vw,124px);font-size:14px;border:1px solid var(--edge);border-radius:10px}
+  .wheel svg {margin:0 auto 6px;color:var(--lit)}
+  .portrait {background:url("../../../Purple Neon Ability Codex Dashboard-2.png") left 50% / 500% auto;aspect-ratio:.44;width:min(90%,300px);margin:auto;mask-image:radial-gradient(ellipse,black 48%,transparent 72%)}
+  .history article {border-left:1px solid var(--edge);padding-left:24px}
+  .honors {display:grid;grid-template-columns:repeat(4,1fr);gap:2vw;text-align:center}
+  .honors article div {aspect-ratio:1.4;background:url("../../../Hall of Titles_ Portal of Achievement.png") no-repeat;background-size:580% auto;mask-image:radial-gradient(ellipse,black 40%,transparent 70%)}
+  #connect {text-align:center;padding-block:12vw;background:radial-gradient(ellipse,#170d31,transparent 66%),#070711}
+  #connect .actions {justify-content:center;margin-top:36px}
+  dialog {margin:auto;width:min(94vw,460px);max-height:88dvh;padding:24px;background:#100c1e;color:white;border:1px solid var(--edge);border-radius:14px}
+  dialog::backdrop {background:#040310bc;backdrop-filter:blur(8px)}
+  dialog h2 {font-size:30px}
+  dialog p,dialog a {font-size:14px;text-transform:none;letter-spacing:normal;font-family:"Segoe UI",sans-serif}
+  dialog a {padding:13px 0;border-top:1px solid var(--edge)}
+  dialog b {margin-left:auto;white-space:nowrap;color:var(--lit)}
+  .closeLog {float:right;padding:6px}
+  .notice {position:absolute;top:calc(100% + 16px);right:4vw;pointer-events:none}
+  .notice>div {background:linear-gradient(110deg,#341660,#0b0716 75%);padding:18px 25px;border:1px solid #e4caff;border-radius:8px;box-shadow:0 0 36px #992fff80;animation:reward 2.8s both;font:20px Georgia;letter-spacing:0;text-transform:none}
+  .notice svg {color:#ffde90;width:40px;height:40px;filter:drop-shadow(0 0 8px #ffaa44);animation:medal .8s both}
+  .notice small {color:#ffdfab;margin:4px 0}
+
+  @media(max-width:1100px) {
+    header {height:94px;flex-wrap:wrap;gap:0}
+    nav {order:4;width:100%;justify-content:space-between}
+    main {padding-top:94px}
+    .heroText {max-width:43vw}
+    .honors {grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:800px) {
+    section {padding-inline:6vw}
+    #gate {padding:54vw 6vw 48px}
+    .gateArt {height:65vw;background-position:right center;mask-image:linear-gradient(transparent 8%,black 15% 65%,transparent),linear-gradient(90deg,transparent 35%,black 50%)}
+    .heroText {max-width:100%}
+    .atlas,.history,.codex {grid-template-columns:1fr}
+    .portrait {display:none}
+    .wheel {margin-bottom:24px}
+    .wheel button {font-size:12px;padding:9px 3px}
+    .actions a,select,.controls button {padding:10px}
+    .actions {gap:8px}
+  }
+  @media(max-width:600px) {
+    header {height:102px;padding:4px 3vw;font-size:10px;letter-spacing:.04em}
+    main {padding-top:102px}
+    .tracker {order:3;width:100%;justify-content:center;gap:6px}
+    .tracker span {margin-right:auto}
+    .classic {padding:4px 10px}
+    .sigil {font-size:22px}
+    .notice {left:4vw}
+    .honors h4 {font-size:19px}
+    .honors p {font-size:14px}
+    .actions a {letter-spacing:.06em}
+  }
+  @media(prefers-reduced-motion:reduce) {
+    *,*::before,*::after {animation:none!important;transition:none!important}
+  }
+}
+@media(prefers-reduced-motion:reduce) {html:has(.realm){scroll-behavior:auto}}
+@keyframes breathe {to {opacity:.55}}
+@keyframes enter {from {opacity:0;transform:translateY(18px) scale(.95)}}
+@keyframes medal {from {transform:rotateY(-180deg) scale(.1)} 65% {transform:rotateY(0) scale(1.35)}}
+@keyframes reward {
+  0% {opacity:0;transform:translateY(-35px) scale(.75)}
+  14% {opacity:1;transform:scale(1.04);filter:brightness(1.7)}
+  24%,83% {opacity:1;transform:scale(1);filter:none}
+  100% {opacity:0;transform:translateY(-24px) scale(.85)}
+}

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
+import ExplorerQuests from "../explorer/ExplorerQuests";
 import Styles from "./SiteHeader.module.scss";
 
 export default function SiteHeader() {
@@ -45,11 +46,18 @@ export default function SiteHeader() {
         <a href="#experience" onClick={closeMenu}>Experience</a>
         <a href="#about" onClick={closeMenu}>About</a>
         <a href="#contact" onClick={closeMenu}>Contact</a>
+        {import.meta.env.DEV && (
+          <a className={Styles.dungeon} href="?mode=realm" onClick={closeMenu}>
+            <img src={`${import.meta.env.BASE_URL}Neon Portal Developer Portfolio-1.png`} alt="" />
+            Enter Dungeon Mode
+          </a>
+        )}
         <a href={`${import.meta.env.BASE_URL}resume.pdf`} target="_blank" rel="noreferrer">Resume</a>
         <a className={`nav-link ${Styles.talkLink}`} href="mailto:namanbansal7274@gmail.com">
           Let’s talk <ArrowUpRight aria-hidden="true" />
         </a>
       </nav>
+      <ExplorerQuests closeMenu={closeMenu} />
     </header>
   );
 }

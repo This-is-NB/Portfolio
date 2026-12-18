@@ -23,7 +23,7 @@
   > * { pointer-events: none !important; }
   &:active { cursor: grabbing; }
   &:disabled { pointer-events: none; }
-  img { width: 68px; height: 68px; border-radius: 50%; }
+  img { width: 100%; height: 100%; object-fit: contain; }
 }
 
 .launcher,
@@ -37,10 +37,10 @@
   gap: 6px;
   min-height: 44px;
   padding: 4px 7px;
-  border: 1px solid #eab3be55;
+  border: 1px solid #bfbfbf55;
   border-radius: 14px;
-  color: #f8e7ed;
-  background: #211720;
+  color: #ebebeb;
+  background: #1a1a1a;
   font-size: 12px;
   pointer-events: auto;
 }
@@ -49,7 +49,7 @@
   cursor: pointer;
   padding-inline: 11px;
 
-  img { width: 24px; height: 24px; border-radius: 50%; }
+  img { width: 30px; height: 30px; }
 }
 
 .controls {
@@ -67,7 +67,7 @@
     background: transparent;
     cursor: pointer;
 
-    &:hover { background: #eab3be22; }
+    &:hover { background: #bfbfbf22; }
     &:disabled { opacity: .4; cursor: default; }
     svg { width: 15px; height: 15px; }
   }
@@ -76,7 +76,7 @@
 .actor:focus-visible,
 .launcher:focus-visible,
 .controls button:focus-visible {
-  outline: 2px solid #eab3be;
+  outline: 2px solid #bfbfbf;
   outline-offset: 2px;
 }
 
@@ -86,5 +86,6 @@
 }
 
 @media (max-width: 430px) {
+  .launcher { padding-inline: 6px; font-size: 11px; gap: 3px; }
   .controls > span { display: none; }
 }

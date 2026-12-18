@@ -367,6 +367,8 @@ export function createScorpionCursor(canvas: HTMLCanvasElement) {
   function loop(now: number) {
     if (!running) return;
     context.clearRect(0, 0, width, height);
+    context.strokeStyle = getComputedStyle(canvas).color || "#ffffff";
+    context.lineWidth = 1.1;
     const idle = now - lastMove > idleThreshold;
 
     if (!idle) {
@@ -409,8 +411,6 @@ export function createScorpionCursor(canvas: HTMLCanvasElement) {
       }
     }
 
-    context.strokeStyle = getComputedStyle(canvas).color || "#eab3be";
-    context.lineWidth = 1;
     frameId = window.requestAnimationFrame(loop);
   }
 

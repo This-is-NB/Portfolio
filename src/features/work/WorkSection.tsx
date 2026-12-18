@@ -1,99 +1,138 @@
-import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import CircularCarousel from "../../components/CircularCarousel";
-import ProjectArtwork from "./ProjectArtwork";
-import { projects } from "./data/projects";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, ChevronDown, Pause, Play, X, MessageCircle } from "lucide-react";
+import { projects, type Project } from "./data/projects";
 import Styles from "./WorkSection.module.scss";
 
-export default function WorkSection() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const activeProject = projects[activeIndex];
-  const carouselItems = projects.map((project) => ({
-    alt: `${project.name}: ${project.summary}`,
-    title: project.name,
-    subtitle: project.category,
-    content: (
-      <div className={Styles.carouselArtwork}>
-        <ProjectArtwork kind={project.kind} />
-        <div className={Styles.carouselCardTitle}>{project.name}</div>
-      </div>
-    ),
-  }));
+const caseStudies: Record<string, { challenge: string; approach: string; outcome: string }> = {
+  workflow: {
+    challenge: "Procurement and compliance requests needed configurable approvals and a traceable path across enterprise systems.",
+    approach: "Led architecture and full-stack delivery across modular Spring services and React, using Camunda for approval workflows and integrating identity, documents and procurement systems.",
+    outcome: "The platform supports 12+ backend modules and workflows for 6+ request types, with audit trails. Details are kept high-level to respect enterprise confidentiality.",
+  },
+  performance: {
+    challenge: "A production data-processing workflow took 15\u201316 hours, making timely processing difficult.",
+    approach: "Optimized the data path with query tuning, bulk operations and asynchronous processing.",
+    outcome: "The processing time was reduced to 2\u20133 minutes. This describes the data-processing workflow, separate from other export-service improvements.",
+  },
+  "repository-intelligence": {
+    challenge: "Coding agents need relevant context about a repository's structure and conventions to navigate it effectively.",
+    approach: "Built a Python and MCP platform that profiles repositories, maps code relationships and assembles layered, task-specific context.",
+    outcome: "Internal evaluation runs reported lower token usage and fewer tool calls. Evaluation details and broader reproducibility are not published here.",
+  },
+};
 
+const cover = (project: Project) => `${import.meta.env.BASE_URL}project-covers/${project.number}.webp`;
+
+export default function WorkSection({ onAsk }: { onAsk: (question: string) => void }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const [selected, setSelected] = useState<Project | null>(null);
+  const [all, setAll] = useState(false);
+  const [paused, setPaused] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(rail.current!);
+    function followLink() {
+      const match = location.hash.match(/^#(?:case|project)-(.+)$/);
+      const item = projects.find(p => p.kind === match?.[1]);
+      if (item) setSelected(item);
+    }
+    followLink();
+    window.addEventListener("hashchange", followLink);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("hashchange", followLink);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (selected) {
+      modal.current?.showModal();
+      modal.current?.scrollTo(0, 0);
+    }
+  }, [selected]);
+
+  useEffect(() => {
+    if (!visible || paused || selected || all) return;
+    const track = rail.current!;
+    const timer = window.setInterval(() => {
+      if (document.hidden || track.matches(":focus-within") ||
+          (matchMedia("(hover:hover)").matches && track.matches(":hover"))) return;
+      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+      const next = Array.from(track.children).find(child =>
+        (child as HTMLElement).offsetLeft > track.scrollLeft + 4) as HTMLElement | undefined;
+      track.scrollTo({ left: end ? 0 : next?.offsetLeft, behavior: end ? "instant" : "smooth" });
+    }, 3800);
+    return () => clearInterval(timer);
+  }, [visible, paused, selected, all]);
+
+  function close() {
+    setSelected(null);
+    if (/^#(case|project)-/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+  }
+
+  const study = selected && caseStudies[selected.kind];
   return (
-    <section
-      className={`work-section section-shell section-pad mx-auto ${Styles.section}`}
-      id="work"
-      aria-labelledby="work-title"
-    >
-      <div className={`section-heading ${Styles.heading}`} data-reveal>
+    <section className="work-section section-shell section-pad mx-auto" id="work" aria-labelledby="work-title">
+      <div className={Styles.intro}>
         <div>
           <p className="eyebrow section-kicker"><span>01</span> SELECTED WORK</p>
-          <h2 id="work-title">A few things<br /><span>built to matter.</span></h2>
+          <h2 id="work-title">Project timeline<span>.</span></h2>
         </div>
-        <p className="section-aside">
-          A tour through the systems, tools, and experiments I have made useful.
-          Each one started with a real problem to solve.
-        </p>
+        <div className={Styles.toolbar}>
+          <label>
+            <select aria-label="Open a project" data-quest="browse" value=""
+              onChange={e => setSelected(projects[Number(e.target.value)])}>
+              <option value="" disabled>Jump to project</option>
+              {projects.map((p,i) => <option key={p.kind} value={i}>{p.number} / {p.name}</option>)}
+            </select>
+            <ChevronDown aria-hidden="true"/>
+          </label>
+          <button onClick={() => setAll(!all)} data-quest="browse">{all ? "Timeline" : "Show all " + projects.length}</button>
+          {!all && <button aria-label={paused ? "Play timeline" : "Pause timeline"} onClick={() => setPaused(!paused)}>
+            {paused ? <Play/> : <Pause/>}
+          </button>}
+        </div>
       </div>
-      <div className={Styles.showcase} data-reveal>
-        <div className={Styles.carouselFrame}>
-          <CircularCarousel
-            items={carouselItems}
-            preset="cylinder"
-            intro="rise"
-            cardWidth={360}
-            aspectRatio={1.25}
-            minFit={0.76}
-            gap={18}
-            curve={0}
-            tilt={-3}
-            perspective={900}
-            autoplay="drift"
-            speed={5}
-            momentum={0.7}
-            snap
-            pauseOnHover
-            parallax={0.35}
-            stretch={0.35}
-            depthFade={0.18}
-            fadeColor="#0d0b0f"
-            innerShade={0}
-            cornerRadius={18}
-            captions={false}
-            onChange={setActiveIndex}
-          />
-        </div>
-        <article className={Styles.projectDetail} aria-live="polite">
-          <div className={Styles.detailTopline}>
-            <span>{activeProject.number} / {activeProject.category}</span>
-            {activeProject.status && <span className={Styles.status}>{activeProject.status}</span>}
-          </div>
-          <h3>{activeProject.name}</h3>
-          <p className={Styles.detailSummary}>{activeProject.summary}</p>
-          <p className={Styles.detailDescription}>{activeProject.description}</p>
-          <div className="tag-list">
-            {activeProject.tags.map((tag) => <span key={tag}>{tag}</span>)}
-          </div>
-          {(activeProject.links.demo || activeProject.links.source) && (
-            <div className={Styles.projectLinks}>
-              {activeProject.links.demo && (
-                <a href={activeProject.links.demo} target="_blank" rel="noreferrer">
-                  Demo <ArrowUpRight aria-hidden="true" />
-                </a>
-              )}
-              {activeProject.links.source && (
-                <a href={activeProject.links.source} target="_blank" rel="noreferrer">
-                  View source <ArrowUpRight aria-hidden="true" />
-                </a>
-              )}
+      <div id="work-browser" ref={rail} className={all ? Styles.grid : Styles.rail}
+        onTouchMove={() => setPaused(true)}>
+        {projects.map(p => <button key={p.kind} className={Styles.entry} data-quest="report"
+          aria-haspopup="dialog" onClick={() => setSelected(p)}>
+          <small>{p.number} / {p.category}</small>
+          <span className={Styles.image}><img src={cover(p)} loading="lazy" alt="" width="960" height="640"/></span>
+          <strong>{p.name} <ArrowUpRight/></strong>
+          <span>{p.summary}</span>
+        </button>)}
+      </div>
+      <dialog className={Styles.modal} ref={modal} aria-labelledby="project-title" onClose={close}
+        onClick={event => { if (event.target === event.currentTarget) modal.current?.close(); }}>
+        {selected && <article>
+          <button className={Styles.dismiss} aria-label="Close project" onClick={() => modal.current?.close()}><X/></button>
+          <img src={cover(selected)} alt=""/>
+          <div className={Styles.body}>
+            <small>{selected.category}</small>
+            <h3 id="project-title">{selected.name}</h3>
+            <p>{selected.description}</p>
+            {selected.status && <p>{selected.status}</p>}
+            <div className="tag-list">{selected.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+            {study && <>
+              <h4>The challenge</h4><p>{study.challenge}</p>
+              <h4>My approach</h4><p>{study.approach}</p>
+              <h4>The outcome</h4><p>{study.outcome}</p>
+            </>}
+            <div className={Styles.links}>
+              <button onClick={() => { modal.current?.close(); onAsk(`Tell me about ${selected.name}.`); }}>
+                Ask about this project <MessageCircle/>
+              </button>
+              {selected.links.demo && selected.kind !== "career-assistant" && <a href={selected.links.demo} target="_blank" rel="noreferrer">Demo <ArrowUpRight/></a>}
+              {selected.links.source && <a href={selected.links.source} target="_blank" rel="noreferrer">Source <ArrowUpRight/></a>}
+              <a href={`#case-${selected.kind}`}>Permalink</a>
             </div>
-          )}
-        </article>
-      </div>
-      <a className={Styles.allWork} href="mailto:namanbansal7274@gmail.com">
-        Want a link or more context? Get in touch <ArrowUpRight aria-hidden="true" />
-      </a>
+          </div>
+        </article>}
+      </dialog>
     </section>
   );
 }

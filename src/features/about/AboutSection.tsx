@@ -1,5 +1,5 @@
-import { ArrowDownToLine, ArrowUpRight } from "lucide-react";
-import SkillDriftWall from "../../components/SkillDriftWall";
+import { useState } from "react";
+import { ArrowDownToLine, ArrowUpRight, Braces, Code2, Database, Cloud, Network, ShieldCheck, BrainCircuit, PanelsTopLeft } from "lucide-react";
 import Styles from "./AboutSection.module.scss";
 
 const skillGroups = [
@@ -37,9 +37,41 @@ const skillGroups = [
   },
 ];
 
-const skills = skillGroups.flatMap((group) =>
-  group.skills.map((name) => ({ name, category: group.name })),
-);
+const skillIcons = [Braces, PanelsTopLeft, Code2, Database, Cloud, Network, ShieldCheck, BrainCircuit];
+const skillEvidence = [
+  { label: "See the performance project", href: "#project-performance" },
+  { label: "See the workflow platform", href: "#project-workflow" },
+  { label: "See the workflow platform", href: "#project-workflow" },
+  { label: "See the performance project", href: "#project-performance" },
+  { label: "Explore my experience", href: "#experience" },
+  { label: "See the workflow platform", href: "#project-workflow" },
+  { label: "Explore my experience", href: "#experience" },
+  { label: "See repository intelligence", href: "#project-repository-intelligence" },
+];
+
+const skillDescriptions = [
+  "The languages behind the ideas, from quick prototypes to production systems.",
+  "Interfaces built to make complex workflows feel clear and intuitive.",
+  "Services and APIs that keep demanding applications moving.",
+  "Storing, querying, and shaping the data applications depend on.",
+  "The infrastructure and delivery tools that take software into the world.",
+  "Patterns and practices for systems designed to evolve.",
+  "A thoughtful safety net for reliable, maintainable code.",
+  "Exploring intelligent systems, visual computing, and useful automation.",
+];
+
+const radarAxes = ["Backend", "Frontend", "AI / ML", "Cloud", "Databases", "Architecture"];
+const radarSkillGroups = [2, 1, 7, 4, 3, 5];
+const profiles = [
+  { name: "Full stack", focus: [0, 1, 3, 4, 5], description: "Building connected experiences from interface to infrastructure." },
+  { name: "Backend", focus: [0, 3, 4, 5], description: "Designing services, workflows, and systems that scale." },
+  { name: "AI / ML", focus: [2, 0, 4], description: "Applying intelligent tools to practical, real-world problems." },
+];
+const radarPoint = (index: number, radius: number) => {
+  const angle = (Math.PI * 2 * index) / radarAxes.length - Math.PI / 2;
+  return [200 + Math.cos(angle) * radius, 200 + Math.sin(angle) * radius];
+};
+const radarPolygon = (radius: number) => radarAxes.map((_, index) => radarPoint(index, radius).join(",")).join(" ");
 
 export default function AboutSection() {
   return (
@@ -48,24 +80,9 @@ export default function AboutSection() {
       id="about"
       aria-labelledby="about-title"
     >
-      <div className={Styles.skillBackdrop}>
-        <SkillDriftWall
-          items={skills}
-          columns={5}
-          tilt={14}
-          turn={-8}
-          fade={0.18}
-          dim={0.94}
-          parallax={0.55}
-          depth={90}
-          className={Styles.skillWall}
-        />
-        <p className={`eyebrow detail-label ${Styles.skillBackdropLabel}`}>
-          WHAT I WORK WITH · {skills.length} SKILLS
-        </p>
-      </div>
+      <div className={Styles.aboutCard}>
       <div className={`about-intro ${Styles.intro}`} data-reveal>
-        <p className="eyebrow section-kicker"><span>03</span> A LITTLE ABOUT ME</p>
+        <p className="eyebrow section-kicker"><span>05</span> A LITTLE ABOUT ME</p>
         <h2 id="about-title">Curious by nature.<br /><span>Engineer by craft.</span></h2>
         <p>
           I’m a software engineer in Bengaluru with 3+ years of experience building
@@ -91,7 +108,7 @@ export default function AboutSection() {
       </div>
       <div className={`about-details ${Styles.details}`} data-reveal>
         <div className="education-block">
-          <p className="eyebrow detail-label">EDUCATION</p>
+          <p className="eyebrow detail-label">EDUCATION / 01</p>
           <div className="education-item">
             <h3>Thapar Institute of Engineering &amp; Technology</h3>
             <p>B.E. Electronics Instrumentation &amp; Control Engineering <span>·</span> 2019–2023 <span>·</span> CGPA 8.14</p>
@@ -102,6 +119,109 @@ export default function AboutSection() {
           </div>
         </div>
       </div>
+      </div>
+    </section>
+  );
+}
+
+export function SkillsSection() {
+  const [activeSkill, setActiveSkill] = useState(0);
+  const [activeProfile, setActiveProfile] = useState(0);
+  const profile = profiles[activeProfile];
+  const [activeField, setActiveField] = useState(0);
+  const fieldSkills = skillGroups[radarSkillGroups[activeField]];
+  const selected = skillGroups[activeSkill];
+  return (
+    <section id="skills" className={`section-shell mx-auto ${Styles.skills}`} aria-label="Skills and player stats">
+        <div className={Styles.skillsHeading}>
+          <div>
+            <p className="eyebrow detail-label">03 / SKILL TREE</p>
+            <h3>Built for <span>the challenge.</span></h3>
+          </div>
+          <p>Explore the disciplines, tools, and real work behind the craft.</p>
+        </div>
+        <div className={Styles.skillTree}>
+          <div className={Styles.treeHeader}><span>CAPABILITY INDEX</span><span>SELECT A DISCIPLINE TO EXPLORE </span></div>
+          <div className={Styles.treeGrid} aria-label="Skill disciplines">
+            {skillGroups.map((group, index) => {
+              const Icon = skillIcons[index];
+              return <button type="button" key={group.name} className={`${Styles.treeNode} ${activeSkill === index ? Styles.treeNodeActive : ""}`}
+                aria-pressed={activeSkill === index} data-quest="skills" aria-controls="skill-detail" onClick={() => setActiveSkill(index)}>
+                <span className={Styles.treeNodeTop}><Icon aria-hidden="true" /><span>{String(index + 1).padStart(2, "0")}</span></span>
+                <strong>{group.name}</strong>
+                <span className={Styles.treePreview}>{group.skills.slice(0, 3).join(" \u00b7 ")}</span>
+                <span className={Styles.treeCount}>{group.skills.length} SKILLS <ArrowUpRight aria-hidden="true" /></span>
+              </button>;
+            })}
+          </div>
+          <div className={Styles.treeDetail} id="skill-detail" aria-live="polite">
+            <div className={Styles.treeDetailIntro}>
+              <p className={Styles.treeDetailLabel}>DISCIPLINE / {String(activeSkill + 1).padStart(2, "0")}</p>
+              <h4>{selected.name}</h4>
+              <p>{skillDescriptions[activeSkill]}</p>
+              <a href={skillEvidence[activeSkill].href}>{skillEvidence[activeSkill].label} <ArrowUpRight aria-hidden="true" /></a>
+            </div>
+            <div className={Styles.treeInventory}>
+              <div className={Styles.inventoryHeader}><span>SKILL INVENTORY</span><span>{selected.skills.length} ITEMS</span></div>
+              <ul>{selected.skills.map((skill, index) => <li key={skill}><span>{String(index + 1).padStart(2, "0")}</span>{skill}</li>)}</ul>
+            </div>
+          </div>
+        </div>
+        <div className={Styles.playerStats} id="player-stats">
+          <div className={Styles.statsHeading}><div><p className="eyebrow detail-label">PLAYER STATS / 001</p><h3>Choose your <span>perspective.</span></h3></div><p>A different way to explore the skills behind the work.</p></div>
+        <div className={Styles.radarCard}>
+          <div className={Styles.radarHeader}>
+            <div className={Styles.playerIdentity}>
+              <img src={`${import.meta.env.BASE_URL}naman-avatar.png`} alt="" />
+              <div><span>CHARACTER PROFILE / 001</span><strong>NAMAN BANSAL</strong></div>
+            </div>
+            <span className={Styles.radarStatus}><i /> PROFILE ONLINE</span>
+          </div>
+          <div className={Styles.radarContent}>
+            <div className={Styles.radarIntro}>
+              <p className={Styles.radarEyebrow}>SELECT YOUR VIEW</p>
+              <h4>One engineer.<br /><span>Many capabilities.</span></h4>
+              <p>Explore the different disciplines I bring to the table.</p>
+              <div className={Styles.profileButtons} aria-label="Engineering profiles">
+                {profiles.map((item, index) => <button type="button" key={item.name}
+                  data-quest="stats" aria-pressed={activeProfile === index} onClick={() => { setActiveProfile(index); setActiveField(item.focus[0]); }}>{item.name}</button>)}
+              </div>
+              <div className={Styles.profileInfo} aria-live="polite"><span>ACTIVE PROFILE</span><strong>{profile.name}</strong><p>{profile.description}</p></div>
+              <div className={Styles.fieldDetails} aria-live="polite">
+                <span>FIELD / {radarAxes[activeField].toUpperCase()}</span>
+                <p>{skillDescriptions[radarSkillGroups[activeField]]}</p>
+                <ul>{fieldSkills.skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
+              </div>
+            </div>
+            <div className={Styles.radarVisual}>
+              <svg viewBox="0 0 400 400" role="img" aria-label={`${profile.name} profile highlights ${profile.focus.map(index => radarAxes[index]).join(", ")}. Select a field below to see its technologies.`}>
+                {[45, 90, 135].map(radius => <polygon key={radius} points={radarPolygon(radius)} className={Styles.radarGrid} />)}
+                {radarAxes.map((axis, index) => {
+                  const [x, y] = radarPoint(index, 135);
+                  return <line key={axis} x1="200" y1="200" x2={x} y2={y} className={Styles.radarGrid} />;
+                })}
+                <polygon key={profile.name} points={radarAxes.map((_, index) => radarPoint(index, profile.focus.includes(index) ? 125 : 55).join(",")).join(" ")} className={Styles.radarShape} />
+                {radarAxes.map((axis, index) => {
+                  const [x, y] = radarPoint(index, profile.focus.includes(index) ? 125 : 55);
+                  const [lx, ly] = radarPoint(index, 171);
+                  const focused = profile.focus.includes(index);
+                  return <g key={axis}>
+                    <circle cx={x} cy={y} r={activeField === index ? 7 : focused ? 5 : 3} className={focused ? Styles.radarNodeActive : Styles.radarNode} />
+                    <text x={lx} y={ly} textAnchor="middle" dominantBaseline="middle" className={focused ? Styles.radarLabelActive : Styles.radarLabel}>{axis}</text>
+                  </g>;
+                })}
+                <circle cx="200" cy="200" r="4" className={Styles.radarNodeActive} />
+              </svg>
+              <div className={Styles.fieldButtons} aria-label="Explore skills by field">
+                {radarAxes.map((axis, index) => <button type="button" key={axis}
+                  data-quest="stats" aria-pressed={activeField === index} onClick={() => setActiveField(index)}>{axis}</button>)}
+              </div>
+              <p>Shape highlights the selected profile's focus areas, not proficiency scores.</p>
+            </div>
+          </div>
+        </div>
+        </div>
+
     </section>
   );
 }

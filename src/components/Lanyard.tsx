@@ -1,4 +1,5 @@
-﻿import { useEffect, useRef } from 'react';
+import { rewardAction } from "../features/explorer/rewardAction";
+import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import * as THREE from 'three';
 
@@ -1376,7 +1377,10 @@ const Lanyard = ({
       if (!settingsRef.current!.interactive) return;
       toPointer(event);
       if (sim.grab) {
-        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
+        if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) {
+          press = null;
+          rewardAction("drag");
+        }
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
         start();
         return;
@@ -1389,7 +1393,10 @@ const Lanyard = ({
     const onPointerUp = (event: PointerEvent) => {
       if (!sim.grab) return;
       sim.grab = null;
-      if (press && event.type === 'pointerup' && performance.now() - press.time < 450) flip(press.point);
+      if (press && event.type === 'pointerup' && performance.now() - press.time < 450) {
+        flip(press.point);
+        rewardAction("flip");
+      }
       press = null;
       canvas.releasePointerCapture?.(event.pointerId);
       setCursor(hovering && event.pointerType !== 'touch' ? 'grab' : '');

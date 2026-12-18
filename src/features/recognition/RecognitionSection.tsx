@@ -13,7 +13,7 @@ const recognition = [
 
 export default function RecognitionSection() {
   return (
-    <section className={`recognition-section section-shell mx-auto ${Styles.section}`} aria-label="Recognition">
+    <section id="recognition" className={`recognition-section section-shell mx-auto ${Styles.section}`} aria-label="Recognition">
       <p className="eyebrow section-kicker" data-reveal><span>04</span> HONORS & MILESTONES</p>
       <header className={Styles.intro} data-reveal>
         <h2 className={Styles.heading}>Recognition for the work and the wins along the way.</h2>

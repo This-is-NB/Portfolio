@@ -1,0 +1,58 @@
+.tracker {
+  display:flex; align-items:center; gap:14px; color:#eee; border:1px solid #ffffff26; border-radius:30px;
+  padding:10px 16px; background:#17161a; font:600 12px var(--display); white-space:nowrap;
+  &:hover {border-color:#bfa7ff}
+  > span:nth-child(2) {display:flex;align-items:center;gap:4px}
+  svg {width:16px;height:16px;color:#cabbff}
+  i {display:block;height:3px;background:#ffffff26;margin-top:5px}
+  b {display:block;height:100%;background:#c5acff;box-shadow:0 0 9px #bb93ff;transition:width .7s}
+}
+.notice,.log {
+  color:#f4f4f6;
+  small {display:block;color:#cbb6ff;font:11px/1.6 var(--mono);letter-spacing:.05em;text-transform:uppercase}
+}
+.log {
+  margin:auto; width:min(480px,94vw); max-height:90dvh; padding:clamp(16px,4vw,26px);
+  .list {max-height: min(52dvh,480px);overflow-y:auto;overscroll-behavior:contain;padding-right:6px;scrollbar-color:#655978 transparent}
+  .done {color:#c6dcd2}
+  .done svg,.done strong,.done small {color:#95e4c0}
+  .meter {display:flex;gap:4px;margin:14px 0 20px}
+  .meter i {height:4px;flex:1;border-radius:4px;background:#333239}
+  .meter .lit {background:#c3a1ff;box-shadow:0 0 8px #a776ff52}
+  .tabs {display:flex;gap:6px;margin-bottom:12px;background:#09090b;padding:4px;border-radius:12px}
+  .tabs button {flex:1;border:0;border-radius:9px;padding:12px 2px;color:#c6c3cc;background:transparent;font-size:13px}
+  .tabs [aria-pressed=true] {background:#352749;color:#efe4ff}
+  .tabs button:last-child[aria-pressed=true] {background:#19332a;color:#abf1cd}
+  border:1px solid #ffffff30; border-radius:20px; background:#101013;
+  &::backdrop {background:#000a;backdrop-filter:blur(8px)}
+  &, * {cursor:auto!important}
+  button,a,a *,button * {cursor:pointer!important}
+  .close {float:right;background:transparent;color:white;border:0}
+  h2 {font:700 34px var(--display);letter-spacing:-.06em;margin:10px 0}
+  p {font-size:14px;color:#babac0;line-height:1.6}
+  a,.done {display:flex;align-items:center;gap:10px;min-height:54px;padding:9px 0;border-top:1px solid #ffffff22;font-size:14px}
+  svg {width:17px;flex:none;color:#cbb6ff}
+  strong {margin-left:auto;white-space:nowrap;font:12px var(--mono)}
+  a:hover {color:#cbb6ff}
+}
+.notice {
+  position:fixed;right:clamp(10px,4vw,64px);top:80px;z-index:1500;pointer-events:none;max-width:min(370px,94vw);
+  > div {display:flex;align-items:center;gap:16px;padding:16px 22px;background:linear-gradient(115deg,#312640,#101014 68%);border:1px solid #cfb6ff70;border-radius:15px;box-shadow:0 12px 40px #0008;animation:collect 2.8s both;font:600 16px/1.7 var(--display)}
+  svg {width:36px;height:36px;color:#e2d5ff;filter:drop-shadow(0 0 10px #ba8aff);animation:spin .8s both}
+}
+@keyframes collect {
+  0% {opacity:0;transform:translateY(-18px) scale(.8)}
+  13% {transform:scale(1.04);filter:brightness(1.65)}
+  25%,84% {opacity:1;transform:none;filter:none}
+  100% {opacity:0;transform:translateY(-24px) scale(.9)}
+}
+@keyframes spin {from {transform:rotateY(-180deg) scale(.2)} 65% {transform:rotateY(0) scale(1.2)}}
+@media(max-width:600px) {
+  .tracker {font-size:clamp(9px,2.85vw,11px);gap:6px;padding:8px 6px}
+  .label {display:none}
+  .notice {right:3vw}
+}
+@media(prefers-reduced-motion:reduce) {
+  .notice > div,.notice svg {animation:none}
+  .tracker b {transition:none}
+}

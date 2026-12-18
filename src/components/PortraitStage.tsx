@@ -645,9 +645,9 @@ export default function PortraitStage({
                 camera.lookAt(0, 1.08, 0);
               }}
             >
-              <hemisphereLight args={[0xffeaf0, 0x26121e, 2.2]} />
-              <directionalLight position={[-3.5, 5, 4]} intensity={1} color={0xffe5dc} />
-              <directionalLight position={[3.2, 2.5, -3]} intensity={1} color={0x8e516f} />
+              <hemisphereLight args={[0xffffff, 0x17151f, 2.2]} />
+              <directionalLight position={[-3.5, 5, 4]} intensity={1} color={0xffffff} />
+              <directionalLight position={[3.2, 2.5, -3]} intensity={1} color={0x9c83d1} />
               <Suspense fallback={null}>
                 <PortraitModel
                   look={look}

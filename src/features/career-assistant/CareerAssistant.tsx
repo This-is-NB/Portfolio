@@ -1,3 +1,4 @@
+import { rewardAction } from "../explorer/rewardAction";
 import {
   ArrowUpRight,
   Check,
@@ -72,7 +73,14 @@ const CONTACT_SECTIONS = new Set(["Contact and public profiles"]);
 const SUGGESTIONS = [
   "Tell me about DART-SEZ.",
   "How did I improve backend performance?",
-  "Which projects demonstrate my AI experience?",
+  "What experience supports a backend or AI engineering role?",
+];
+const PROJECT_ANCHORS: [RegExp, string][] = [
+  [/DART-SEZ/i, "project-workflow"],
+  [/From hours to minutes/i, "project-performance"],
+  [/AIReady/i, "project-repository-intelligence"],
+  [/ScrumWithAI/i, "project-sprint-assistant"],
+  [/career assistant/i, "project-career-assistant"],
 ];
 const WELCOME_MESSAGE: Message = {
   id: "welcome",
@@ -81,7 +89,7 @@ const WELCOME_MESSAGE: Message = {
     "Ask about my work, or ask me anything else. I’ll cite public portfolio facts and tell you when I don’t have enough evidence.",
 };
 
-export default function CareerAssistant() {
+export default function CareerAssistant({ request }: { request?: { question: string } | null }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [input, setInput] = useState("");
@@ -102,12 +110,21 @@ export default function CareerAssistant() {
     messages.length === 1 && messages[0].id === WELCOME_MESSAGE.id;
 
   useEffect(() => {
+    if (!request) return;
+    returnFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setInput(request.question);
+    setIsOpen(true);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  }, [request]);
+
+  useEffect(() => {
     if (isOpen && !isExpanded) inputRef.current?.focus();
   }, [isOpen, isExpanded]);
 
   useEffect(() => {
     if (!isOpen) return;
 
+    rewardAction("chat");
     document.body.classList.add("career-assistant-open");
     return () => document.body.classList.remove("career-assistant-open");
   }, [isOpen]);
@@ -195,6 +212,8 @@ export default function CareerAssistant() {
       content: trimmedQuestion,
     };
     const nextMessages = [...messages, userMessage];
+    rewardAction("question");
+    if (messages.some(message => message.role === "user")) rewardAction("followup");
     setMessages(nextMessages);
     setInput("");
     setIsSending(true);
@@ -524,13 +543,14 @@ export default function CareerAssistant() {
                             </summary>
                             <div className={Styles.sourceList}>
                               {message.sources.map((source) => {
+                                const projectId = PROJECT_ANCHORS.find(([pattern]) => pattern.test(source.project))?.[1];
                                 const sectionId = CONTACT_SECTIONS.has(
                                   source.section,
                                 )
                                   ? "contact"
-                                  : EXPERIENCE_SECTIONS.has(source.section)
+                                  : projectId ?? (EXPERIENCE_SECTIONS.has(source.section)
                                     ? "experience"
-                                    : "work";
+                                    : "work");
 
                                 return (
                                   <a
@@ -564,16 +584,16 @@ export default function CareerAssistant() {
                     pattern="orbit"
                     grid={3}
                     shape="round"
-                    color="#c7e77c"
-                    doneColor="#c7e77c"
-                    errorColor="#f08070"
+                    color="#c3adff"
+                    doneColor="#c3adff"
+                    errorColor="#eeeeee"
                     cellSize={5}
                     gap={2}
                     fontSize={11}
                     step={70}
                     idleOpacity={0.2}
                     glow
-                    glowColor="#c7e77c"
+                    glowColor="#c3adff"
                     showTimer
                   />
                 </div>
@@ -633,6 +653,7 @@ export default function CareerAssistant() {
 
       {!isOpen && (
         <button
+          id="open-chat"
           ref={launcherRef}
           className={Styles.launcher}
           type="button"

@@ -5,7 +5,7 @@
 .heading {
   h2 span {
     display: inline-block;
-    background: linear-gradient(100deg, #d0c8d1, #f8ebed 50%, #b8aeba);
+    background: linear-gradient(100deg, #cacaca, #eeeeee 50%, #b1b1b1);
     background-clip: text;
     -webkit-text-fill-color: transparent;
   }
@@ -48,13 +48,13 @@
   z-index: 1;
   background: linear-gradient(
     to bottom,
-    #fff 0%,
-    var(--lime) 18%,
-    #fff 48%,
-    var(--lime) 78%,
-    var(--orange) 100%
+    #b8a5d6 0%,
+    #d0c3e4 18%,
+    #b8a5d6 48%,
+    #d0c3e4 78%,
+    #a995cb 100%
   );
-  box-shadow: 0 0 4px var(--lime), 0 0 11px var(--lime), 0 0 24px var(--lime);
+  box-shadow: 0 0 4px #af9acb, 0 0 11px #af9acb, 0 0 24px #af9acb;
   transform: scaleY(0);
   transform-origin: top;
 
@@ -68,7 +68,7 @@
   &::before {
     inset: -2px -5px;
     border-radius: 999px;
-    background: var(--lime);
+    background: #af9acb;
     filter: blur(5px);
     opacity: .55;
   }
@@ -79,8 +79,8 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 0 6px 2px #fff, 0 0 14px 5px var(--lime), 0 0 28px 8px var(--lime);
+    background: #d5c7e8;
+    box-shadow: 0 0 6px 2px #d1c0e8, 0 0 14px 5px #af9acb, 0 0 28px 8px #af9acb;
     transform: translate(-50%, -50%);
   }
 }
@@ -115,7 +115,7 @@
   border: 1px solid #ffffff44;
   border-radius: 50%;
   color: var(--lime);
-  background: #171019;
+  background: #121212;
   font: 9px var(--mono);
   transform: translateX(-50%);
 }
@@ -129,8 +129,8 @@
 
   &:hover {
     transform: translateY(-4px);
-    border-color: #eab3be70;
-    background: linear-gradient(135deg, #eab3be12, #ffffff03);
+    border-color: #bfbfbf70;
+    background: linear-gradient(135deg, #bfbfbf12, #ffffff03);
   }
 
   h3 {
@@ -144,7 +144,7 @@
     gap: 8px;
     padding: 0;
     margin: 17px 0;
-    color: #c4bdc4;
+    color: #bfbfbf;
     font-size: 11px;
     line-height: 1.65;
     list-style: none;
@@ -163,7 +163,7 @@
   justify-content: space-between;
   gap: 15px;
   margin-bottom: 15px;
-  color: #a9a2aa;
+  color: #a4a4a4;
   font: 8px var(--mono);
 
   p {
@@ -184,7 +184,7 @@
 
 .summary {
   margin: 0;
-  color: #d3ccd1;
+  color: #cecece;
   font-size: 12px;
   line-height: 1.7;
 }
@@ -197,7 +197,7 @@
   span {
     padding: 6px 8px;
     border: 1px solid #ffffff24;
-    color: #d4ced2;
+    color: #d0d0d0;
     font: 8px var(--mono);
   }
 }

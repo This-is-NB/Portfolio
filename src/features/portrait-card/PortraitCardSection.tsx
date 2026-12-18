@@ -30,7 +30,7 @@ export default function PortraitCardSection() {
     >
       <div className={Styles.copy} data-reveal>
         <p className={`eyebrow ${Styles.eyebrow}`}>
-          <span>06</span> AWAY FROM THE SCREEN
+          <span>07</span> AWAY FROM THE SCREEN
         </p>
         <h2 id="portrait-card-title">
           A little more
@@ -44,6 +44,7 @@ export default function PortraitCardSection() {
       </div>
 
       <div
+        id="lanyard"
         ref={stageRef}
         className={Styles.stage}
         data-portrait-card-stage
@@ -58,7 +59,7 @@ export default function PortraitCardSection() {
             finish="matte"
             size={0.62}
             strapLength={0.38}
-            strapColor="#d3ef70"
+            strapColor="#a878ff"
             metal="graphite"
             gravity={0.75}
             damping={0.6}

@@ -85,8 +85,8 @@ export default function HeroSection() {
               yPercent: 0,
               rotateX: 0,
               autoAlpha: 1,
-              duration: 1.15,
-              stagger: { each: 0.045, from: "start" },
+              duration: 0.6,
+              stagger: { each: 0.025, from: "start" },
             },
             "-=0.4",
           )
@@ -201,12 +201,11 @@ export default function HeroSection() {
           <span className={`title-period ${Styles.titlePeriod}`}>.</span>
         </h1>
         <p className={`hero-role ${Styles.copyLine}`}>
-          Software engineer<br />
+          Backend &amp; AI engineer<br />
           building <span>better systems.</span>
         </p>
         <p className={`hero-intro ${Styles.copyLine}`}>
-          I turn complex, time-consuming problems into dependable software that
-          makes a measurable difference.
+          Software engineer at JPMorgan Chase. I helped reduce a production data-processing workflow from 15–16 hours to 2–3 minutes.
         </p>
         <div className={`hero-actions ${Styles.actions}`}>
           <a className="button button-dark" href="#work">
