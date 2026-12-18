@@ -18,7 +18,7 @@ from .retrieval import (
     consume_chat_request,
     retrieve_chunks,
 )
-from .schemas import ChatRequest, ChatResponse, SourceCitation
+from .schemas import ChatRequest, ChatResponse, HistoryMessage, SourceCitation
 from .settings import get_settings
 
 logger = logging.getLogger("portfolio_assistant")
@@ -95,6 +95,22 @@ def _is_conversational_opener(question: str) -> bool:
             normalized = normalized[len(greeting) :].lstrip(" \t\r\n.!?,")
             break
     return normalized in CONVERSATIONAL_OPENERS
+
+
+def _retrieval_queries(question: str, history: list[HistoryMessage]) -> list[str]:
+    queries = [question.strip()]
+    prior_user_questions = [
+        turn.content.strip()
+        for turn in history[-4:]
+        if turn.role == "user" and turn.content.strip()
+    ]
+    if prior_user_questions:
+        queries.append(" ".join([*prior_user_questions, question.strip()]))
+
+    if "yoe" in question.casefold():
+        prefix = "Career timeline, years of experience, role start and end dates. "
+        queries = [f"{prefix}{query}" for query in queries]
+    return queries
 
 
 def _is_personal_question(question: str) -> bool:
@@ -251,21 +267,16 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
 
     chunks: list[RetrievedChunk] = []
     if not _is_conversational_opener(chat_request.question):
-        retrieval_history = " ".join(
-            turn.content for turn in chat_request.history[-2:]
+        retrieval_queries = _retrieval_queries(
+            chat_request.question,
+            chat_request.history,
         )
-        retrieval_query = (
-            f"{retrieval_history} {chat_request.question}".strip()
-            if retrieval_history
-            else chat_request.question
-        )
-        if "yoe" in chat_request.question.casefold():
-            retrieval_query = (
-                "Career timeline, years of experience, role start and end dates. "
-                f"{retrieval_query}"
-            )
         try:
-            question_embedding = create_embeddings([retrieval_query], settings)[0]
+            embeddings = create_embeddings(retrieval_queries, settings)
+            if len(embeddings) != len(retrieval_queries):
+                raise ProviderError(
+                    "The embedding provider returned an incomplete response."
+                )
         except ProviderError as error:
             logger.warning("Embedding request failed: %s", error)
             record_chat_question(
@@ -280,7 +291,17 @@ def chat(chat_request: ChatRequest, request: Request) -> ChatResponse:
             ) from error
 
         try:
-            chunks = retrieve_chunks(question_embedding, settings)
+            best_chunks: dict[str, RetrievedChunk] = {}
+            for embedding in embeddings:
+                for chunk in retrieve_chunks(embedding, settings):
+                    previous = best_chunks.get(chunk.chunk_id)
+                    if previous is None or chunk.similarity > previous.similarity:
+                        best_chunks[chunk.chunk_id] = chunk
+            chunks = sorted(
+                best_chunks.values(),
+                key=lambda chunk: chunk.similarity,
+                reverse=True,
+            )[: settings.retrieval_limit]
         except (psycopg.Error, ValueError) as error:
             error_code = getattr(error, "sqlstate", None)
             logger.error("Knowledge retrieval failed (database code: %s).", error_code)

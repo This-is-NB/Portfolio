@@ -1,18 +1,51 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { rewardOrigin } from "./rewardAction";
 
 type Quest = { id: string; watch?: string };
+type Point = { x: number; y: number };
+type RewardFlight = { id: string; token: number; origin: Point };
+
 function restore(quests: Quest[], key: string) {
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "[]");
     return quests.filter(q => Array.isArray(saved) && saved.includes(q.id)).map(q => q.id);
   } catch { return []; }
 }
-export function useQuestProgress(quests: Quest[], key: string) {
+export function useQuestProgress(quests: Quest[], key: string, animateRewards = false) {
   const [done, setDone] = useState(() => restore(quests,key));
   const [queue, setQueue] = useState<string[]>([]);
-  const earn = useCallback((id:string) => {
-    setDone(prev => prev.includes(id) ? prev : [...prev,id]);
-  },[]);
+  const [flights, setFlights] = useState<RewardFlight[]>([]);
+  const completed = useRef(new Set(done));
+  const pending = useRef(new Set<string>());
+  const nextToken = useRef(0);
+  const flightByToken = useRef(new Map<number, RewardFlight>());
+  const earn = useCallback((id: string, origin?: Point) => {
+    if (completed.current.has(id) || pending.current.has(id)) return;
+    if (!animateRewards) {
+      completed.current.add(id);
+      setDone(prev => [...prev, id]);
+      return;
+    }
+
+    pending.current.add(id);
+    const flight = {
+      id,
+      token: ++nextToken.current,
+      origin: origin ?? { x: window.innerWidth / 2, y: window.innerHeight / 2 },
+    };
+    flightByToken.current.set(flight.token, flight);
+    setFlights(prev => [...prev, flight]);
+  }, [animateRewards]);
+  const collect = useCallback((token: number) => {
+    const flight = flightByToken.current.get(token);
+    if (!flight) return;
+    flightByToken.current.delete(token);
+    pending.current.delete(flight.id);
+    completed.current.add(flight.id);
+    setDone(prev => prev.includes(flight.id) ? prev : [...prev, flight.id]);
+    setFlights(prev => prev.filter(item => item.token !== token));
+  }, []);
+
   const previous = useRef(done);
   useEffect(() => {
     const added = done.filter(id => !previous.current.includes(id));
@@ -42,7 +75,7 @@ export function useQuestProgress(quests: Quest[], key: string) {
       const observer = new IntersectionObserver(([entry]) => {
         clearTimeout(timer);
         if (entry.intersectionRatio >= .5) timer = window.setTimeout(() => {
-          earn(q.id);
+          earn(q.id, rewardOrigin(heading));
           observer.disconnect();
         },950);
       },{threshold:.5,rootMargin:"-105px 0px 0px"});
@@ -51,5 +84,5 @@ export function useQuestProgress(quests: Quest[], key: string) {
     });
     return () => cleanups.forEach(fn => fn());
   },[earn,quests]);
-  return {done, active, earn};
+  return {done, active, earn, flights, collect};
 }

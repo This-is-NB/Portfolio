@@ -68,6 +68,31 @@
   height: 100%;
 }
 
+.fallback {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+
+  p {
+    margin: 0;
+  }
+
+  button {
+    padding: 9px 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    background: transparent;
+    cursor: pointer;
+  }
+}
+
 @media (max-width: 760px) {
   .section {
     grid-template-columns: 1fr;

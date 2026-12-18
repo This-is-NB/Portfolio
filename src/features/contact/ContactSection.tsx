@@ -4,6 +4,10 @@ import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from "lucide-react"
 import Styles from "./ContactSection.module.scss";
 
 const email = "namanbansal7274@gmail.com";
+const subject = "Let's connect";
+const body = "Hi Naman,\n\nI came across your portfolio and would love to connect about [a project, opportunity, or idea].\n\nBest,\n[Your name]";
+const mailtoHref = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
 export default function ContactSection() {
   const [copyStatus, setCopyStatus] = useState("");
@@ -15,7 +19,8 @@ export default function ContactSection() {
           <p className={Styles.eyebrow}>HAVE SOMETHING IN MIND?</p>
           <h2 id="contact-title">Let’s make<br /><span>it happen.</span></h2>
           <p className={Styles.description}>A project, an opportunity, or an interesting problem — I’d love to hear about it.</p>
-          <a className={Styles.primary} href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}`} target="_blank" rel="noopener noreferrer" aria-label="Start a conversation in Gmail (opens in a new tab)"><Mail aria-hidden="true" /> Start a conversation <ArrowUpRight aria-hidden="true" /></a>
+          <a className={`${Styles.primary} ${Styles.desktopPrimary}`} href={gmailHref} target="_blank" rel="noopener noreferrer" aria-label="Start a conversation in Gmail (opens in a new tab)"><Mail aria-hidden="true" /> Start a conversation <ArrowUpRight aria-hidden="true" /></a>
+          <a className={`${Styles.primary} ${Styles.mobilePrimary}`} href={mailtoHref} aria-label="Start a conversation by email"><Mail aria-hidden="true" /> Start a conversation <ArrowUpRight aria-hidden="true" /></a>
         </div>
         <div className={Styles.contactPanel}>
           <div className={Styles.panelHeading}><span>DIRECT CHANNEL</span><span>01 / 03</span></div>

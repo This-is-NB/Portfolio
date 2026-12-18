@@ -5,6 +5,7 @@
 .eyebrow, .panelHeading, .contactPanel > p, .location span { color: #aaa2b3; font: 9px var(--mono); letter-spacing: .13em; }
 .description { max-width: 380px; margin: 0 0 28px; color: #b3b1b8; font-size: 14px; line-height: 1.75; }
 .primary { display: inline-flex; align-items: center; gap: 12px; padding: 14px 18px; border-radius: 9px; color: #0c0c0e; background: #f0edf4; font-size: 12px; font-weight: 700; transition: background .2s, box-shadow .2s; svg { width: 16px; height: 16px; } &:hover { background: #e4d8f9; box-shadow: 0 0 25px #ae83eb33; } }
+.mobilePrimary { display: none; }
 .contactPanel { min-width: 0; padding: 26px; border: 1px solid #ffffff20; border-radius: 14px; background: #ffffff07; }
 .panelHeading { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 19px; border-bottom: 1px solid #ffffff1c; }
 .contactPanel > p { margin: 25px 0 10px; }
@@ -26,4 +27,6 @@
   .layout { grid-template-columns: minmax(0, 1fr); padding: 28px 24px; }
   .contactPanel { padding: 22px; }
   .location { flex-wrap: wrap; }
+  .desktopPrimary { display: none; }
+  .mobilePrimary { display: inline-flex; }
 }

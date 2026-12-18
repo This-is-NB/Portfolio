@@ -5,7 +5,15 @@
   > span:nth-child(2) {display:flex;align-items:center;gap:4px}
   svg {width:16px;height:16px;color:#cabbff}
   i {display:block;height:3px;background:#ffffff26;margin-top:5px}
+  .progress {position:relative}
   b {display:block;height:100%;background:#c5acff;box-shadow:0 0 9px #bb93ff;transition:width .7s}
+}
+.flights {position:fixed;inset:0;z-index:1600;pointer-events:none}
+.flight {
+  position:fixed;display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid #d5bcff9c;
+  border-radius:20px;color:#f2eaff;background:#241a32;box-shadow:0 0 18px #b78aff70;
+  white-space:nowrap;font:700 11px var(--mono);pointer-events:none;will-change:transform,opacity;
+  svg {width:14px;height:14px;color:#dfcaff}
 }
 .notice,.log {
   color:#f4f4f6;

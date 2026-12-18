@@ -123,14 +123,46 @@ def test_chat_accepts_both_roles_in_followup_history(monkeypatch) -> None:
     monkeypatch.setattr(main, "consume_chat_request", lambda client_hash, settings: True)
     retrieval_queries = []
     generation_messages = []
-    monkeypatch.setattr(
-        main,
-        "create_embeddings",
-        lambda texts, settings: (
-            retrieval_queries.extend(texts) or [[0.0] * 1536]
-        ),
+    def create_embeddings(texts, settings):
+        retrieval_queries.extend(texts)
+        return [[float(index)] + [0.0] * 1535 for index in range(len(texts))]
+
+    current_chunk = RetrievedChunk(
+        chunk_id="current-1",
+        project="Current question",
+        section="Implementation",
+        content="Current-question evidence.",
+        similarity=0.72,
     )
-    monkeypatch.setattr(main, "retrieve_chunks", lambda embedding, settings: [])
+    duplicate_chunk = RetrievedChunk(
+        chunk_id="shared-1",
+        project="AIReady",
+        section="Repository intelligence",
+        content="Relevant repository evidence.",
+        similarity=0.65,
+    )
+    contextual_chunk = RetrievedChunk(
+        chunk_id="context-1",
+        project="Follow-up context",
+        section="Implementation",
+        content="Contextual evidence.",
+        similarity=0.74,
+    )
+    stronger_duplicate = RetrievedChunk(
+        chunk_id="shared-1",
+        project="AIReady",
+        section="Repository intelligence",
+        content="Relevant repository evidence.",
+        similarity=0.85,
+    )
+
+    def retrieve(embedding, settings):
+        if embedding[0] == 0:
+            return [current_chunk, duplicate_chunk]
+        return [stronger_duplicate, contextual_chunk]
+
+    monkeypatch.setattr(main, "create_embeddings", create_embeddings)
+    monkeypatch.setattr(main, "retrieve_chunks", retrieve)
     monkeypatch.setattr(
         main,
         "create_chat_completion",
@@ -142,7 +174,7 @@ def test_chat_accepts_both_roles_in_followup_history(monkeypatch) -> None:
     response = client.post(
         "/chat",
         json={
-            "question": "Tell me more about it",
+            "question": "Tell me more about AIReady implementation",
             "history": [
                 {"role": "user", "content": "Tell me about AIReady"},
                 {"role": "assistant", "content": "AIReady is a repository intelligence platform."},
@@ -151,7 +183,28 @@ def test_chat_accepts_both_roles_in_followup_history(monkeypatch) -> None:
     )
 
     assert response.status_code == 200
-    assert "Tell me about AIReady" in retrieval_queries[0]
+    assert retrieval_queries == [
+        "Tell me more about AIReady implementation",
+        "Tell me about AIReady Tell me more about AIReady implementation",
+    ]
+    assert "repository intelligence platform" not in retrieval_queries[1]
+    assert response.json()["sources"] == [
+        {
+            "chunk_id": "shared-1",
+            "project": "AIReady",
+            "section": "Repository intelligence",
+        },
+        {
+            "chunk_id": "context-1",
+            "project": "Follow-up context",
+            "section": "Implementation",
+        },
+        {
+            "chunk_id": "current-1",
+            "project": "Current question",
+            "section": "Implementation",
+        },
+    ]
     assert generation_messages[1:3] == [
         {"role": "user", "content": "Tell me about AIReady"},
         {

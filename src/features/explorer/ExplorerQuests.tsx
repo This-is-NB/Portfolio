@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { rewardEvent } from "./rewardAction";
-import { Award, CheckCircle2, Circle, X } from "lucide-react";
+import { rewardEvent, rewardOrigin } from "./rewardAction";
+import { Award, CheckCircle2, Circle, Sparkles, X } from "lucide-react";
 import { useQuestProgress } from "./useQuestProgress";
 import S from "./ExplorerQuests.module.scss";
 
@@ -44,8 +44,11 @@ function linkQuest(link: HTMLAnchorElement) {
 }
 
 export default function ExplorerQuests({closeMenu}: {closeMenu: () => void}) {
-  const {done, active, earn} = useQuestProgress(quests, "naman-portfolio-explorer-v1");
+  const {done, active, earn, flights, collect} = useQuestProgress(quests, "naman-portfolio-explorer-v1", true);
   const dialog = useRef<HTMLDialogElement>(null);
+  const trackerRef = useRef<HTMLButtonElement>(null);
+  const flightElements = useRef(new Map<number, HTMLSpanElement>());
+  const animations = useRef(new Map<number, Animation>());
   const [completed, setCompleted] = useState(false);
   const xp = total(done);
   const level = levelAt(xp);
@@ -58,14 +61,85 @@ export default function ExplorerQuests({closeMenu}: {closeMenu: () => void}) {
   const after = total(done.slice(0,done.indexOf(active)+1));
 
   useEffect(() => {
+    const target = trackerRef.current?.querySelector(`.${S.progress}`)?.getBoundingClientRect();
+    if (!target) {
+      flights.forEach(flight => collect(flight.token));
+      return;
+    }
+
+    flights.forEach(flight => {
+      if (animations.current.has(flight.token)) return;
+      const element = flightElements.current.get(flight.token);
+      if (!element) {
+        collect(flight.token);
+        return;
+      }
+
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        collect(flight.token);
+        return;
+      }
+
+      const destinationX = target.left + target.width / 2;
+      const destinationY = target.top + target.height / 2;
+      const deltaX = destinationX - flight.origin.x;
+      const deltaY = destinationY - flight.origin.y;
+      try {
+        const animation = element.animate([
+          { transform: "translate(-50%, -50%) scale(1)", opacity: 1 },
+          {
+            transform: `translate(calc(-50% + ${deltaX}px), calc(-50% + ${deltaY}px)) scale(.18)`,
+            opacity: .9,
+          },
+        ], {
+          duration: 720,
+          easing: "cubic-bezier(.2,.8,.2,1)",
+          fill: "forwards",
+        });
+        const finishFlight = () => {
+          animation.onfinish = null;
+          animation.oncancel = null;
+          animations.current.delete(flight.token);
+          flightElements.current.delete(flight.token);
+          collect(flight.token);
+        };
+        animations.current.set(flight.token, animation);
+        animation.onfinish = finishFlight;
+        animation.oncancel = finishFlight;
+      } catch {
+        collect(flight.token);
+      }
+    });
+  }, [collect, flights]);
+
+  useEffect(() => () => {
+    animations.current.forEach(animation => {
+      animation.onfinish = null;
+      animation.oncancel = null;
+      animation.cancel();
+    });
+    animations.current.clear();
+    flightElements.current.clear();
+  }, []);
+
+  useEffect(() => {
     function onAction(event: Event) {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest("a");
       const id = link ? linkQuest(link) : event.target.closest<HTMLElement>("[data-quest]")?.dataset.quest;
       if (event.target instanceof HTMLSelectElement && event.type !== "change") return;
-      if (id && quests.some(q => q.id === id)) earn(id);
+      if (id && quests.some(q => q.id === id)) {
+        const source = link ?? event.target.closest<HTMLElement>("[data-quest]") ?? event.target;
+        earn(id, rewardOrigin(source));
+      }
     }
-    const onReward = (event: Event) => earn((event as CustomEvent<string>).detail);
+    const onReward = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail;
+      const quest = quests.find(item => item.id === id);
+      const source = (quest?.watch && document.querySelector(quest.watch))
+        ?? (quest?.target && document.getElementById(quest.target));
+      earn(id, source ? rewardOrigin(source) : undefined);
+    };
     document.addEventListener(rewardEvent, onReward);
     document.addEventListener("click", onAction);
     document.addEventListener("change", onAction);
@@ -81,8 +155,8 @@ export default function ExplorerQuests({closeMenu}: {closeMenu: () => void}) {
       closeMenu();
       setCompleted(done.length === quests.length);
       dialog.current?.showModal();
-    }}>
-      <span>Lv {level} <span className={S.label}>{rank}</span> · {xp} XP<i><b style={{width: progress*100+"%"}} /></i></span>
+    }} ref={trackerRef}>
+      <span>Lv {level} <span className={S.label}>{rank}</span> · {xp} XP<i className={S.progress}><b style={{width: progress*100+"%"}} /></i></span>
       <span><Award aria-label="Badges"/>{badges.length}<span className={S.label}> badges</span></span>
       <span>Quests {done.length}/{quests.length}</span>
     </button>
@@ -118,11 +192,27 @@ export default function ExplorerQuests({closeMenu}: {closeMenu: () => void}) {
         })}
       </div>
     </dialog>
-    {createPortal(<div role="status" className={S.notice}>{reward && <div key={active}>
+    {createPortal(<>
+      <div className={S.flights} aria-hidden="true">
+        {flights.map(flight => {
+          const item = quests.find(q => q.id === flight.id);
+          return <span
+            key={flight.token}
+            className={S.flight}
+            ref={element => {
+              if (element) flightElements.current.set(flight.token, element);
+              else flightElements.current.delete(flight.token);
+            }}
+            style={{ left: flight.origin.x, top: flight.origin.y }}
+          ><Sparkles />+{item?.xp ?? 0} XP</span>;
+        })}
+      </div>
+      <div role="status" className={S.notice}>{reward && <div key={active}>
       <Award/><span><small>Quest complete · +{reward.xp} XP</small>{reward.title}
         {reward.badge && <small>Badge earned · {reward.badge}</small>}
         {levelAt(after) !== levelAt(after-reward.xp) && <small>Level up · {levelAt(after)} · {levels[levelAt(after)-1][1]}</small>}
       </span>
-    </div>}</div>, document.body)}
+      </div>}</div>
+    </>, document.body)}
   </>;
 }

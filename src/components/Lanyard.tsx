@@ -42,6 +42,7 @@ export interface LanyardProps {
   intro?: boolean;
   className?: string;
   style?: CSSProperties;
+  onError?: () => void;
 }
 
 interface Settings {
@@ -890,11 +891,14 @@ const Lanyard = ({
   interactive = true,
   intro = true,
   className = '',
-  style
+  style,
+  onError
 }: LanyardProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const settingsRef = useRef<Settings | null>(null);
   const applyRef = useRef<(() => void) | null>(null);
+  const onErrorRef = useRef(onError);
+  onErrorRef.current = onError;
 
   settingsRef.current = {
     frontImage,
@@ -931,6 +935,7 @@ const Lanyard = ({
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
     } catch {
+      onErrorRef.current?.();
       return undefined;
     }
     renderer.setClearColor(0x000000, 0);
@@ -940,6 +945,11 @@ const Lanyard = ({
     const canvas = renderer.domElement;
     canvas.className = Styles.canvas;
     canvas.setAttribute('aria-hidden', 'true');
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      onErrorRef.current?.();
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
     container.appendChild(canvas);
 
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -1141,6 +1151,14 @@ const Lanyard = ({
           loadImage(imageCache, s.strapImage)
         ]).then(([front, back, strap]) => {
           if (!alive || token !== imageToken) return;
+          if (
+            (s.frontImage && !front)
+            || (s.backImage && !back)
+            || (s.strapImage && !strap)
+          ) {
+            onErrorRef.current?.();
+            return;
+          }
           images.front = front;
           images.back = back;
           images.strap = strap;
@@ -1453,6 +1471,7 @@ const Lanyard = ({
       canvas.removeEventListener('pointercancel', onPointerUp);
       canvas.removeEventListener('lostpointercapture', onPointerUp);
       canvas.removeEventListener('touchstart', onTouchStart);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       [bodyMesh, frontMesh, backMesh, ring, clampMesh, eyelet, band].forEach(mesh => mesh.geometry?.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
       [frontTexture, backTexture, strapTexture, grain, weave].forEach(texture => texture.dispose());
