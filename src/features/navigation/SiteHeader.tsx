@@ -53,7 +53,7 @@ export default function SiteHeader() {
           </a>
         )}
         <a href={`${import.meta.env.BASE_URL}resume.pdf`} target="_blank" rel="noreferrer">Resume</a>
-        <a className={`nav-link ${Styles.talkLink}`} href="mailto:namanbansal7274@gmail.com">
+        <a className={`nav-link ${Styles.talkLink}`} href="#contact" onClick={closeMenu}>
           Let’s talk <ArrowUpRight aria-hidden="true" />
         </a>
       </nav>
